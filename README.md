@@ -6,15 +6,18 @@ guidance, per-step verification) comes later.
 
 ## Setup
 
-```sh
-python3 -m venv .venv
-.venv/bin/pip install opencv-python-headless requests numpy pytest
+Managed with [uv](https://docs.astral.sh/uv/). There is no activate step and no
+pip install step — `uv run` syncs the environment from `uv.lock` first.
 
+```sh
 cp .env.example .env      # then add your ROBOFLOW_API_KEY
 ```
 
 Get the key from <https://app.roboflow.com/settings/api>. `.env` is gitignored;
 never commit it.
+
+Note the dependency is `opencv-python`, not `opencv-python-headless`:
+`roi.py --pick` calls `cv2.selectROI`, which needs a GUI build.
 
 ## Inference backend
 
@@ -36,15 +39,15 @@ Nothing else changes.
 ## Use
 
 ```sh
-.venv/bin/python capture.py            # grab a frame -> out/frame.png
-.venv/bin/python roi.py --pick         # drag a box around the board, saved to roi.json
-.venv/bin/python run.py                # capture -> crop -> detect -> out/annotated_*.jpg
-.venv/bin/python run.py --compare      # all three candidate models on one frame
-.venv/bin/python run.py --confidence 0.15   # loosen if nothing detects
+uv run capture.py            # grab a frame -> out/frame.png
+uv run roi.py --pick         # drag a box around the board, saved to roi.json
+uv run run.py                # capture -> crop -> detect -> out/annotated_*.jpg
+uv run run.py --compare      # all three candidate models on one frame
+uv run run.py --confidence 0.15   # loosen if nothing detects
 ```
 
-`run.py --image out/frame.png` reruns against a saved frame without touching the
-camera, which is what you want while tuning the ROI or confidence.
+`uv run run.py --image out/frame.png` reruns against a saved frame without
+touching the camera, which is what you want while tuning the ROI or confidence.
 
 ## Camera
 
@@ -69,7 +72,7 @@ and labeling frames from this camera to train a purpose-built model.
 ## Tests
 
 ```sh
-.venv/bin/python -m pytest test_pipeline.py -q
+uv run pytest
 ```
 
 Covers ROI crop math, prediction parsing and box-corner conversion. The RTSP and

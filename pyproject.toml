@@ -1,0 +1,25 @@
+[project]
+name = "solder-sop"
+version = "0.1.0"
+description = "Guide through-hole component placement on a practice soldering board using an RTSP camera"
+requires-python = ">=3.11"
+dependencies = [
+    # Full opencv, not -headless: roi.py --pick needs cv2.selectROI, which is a
+    # GUI call and raises "The function is not implemented" on headless builds.
+    "opencv-python>=4.10",
+    "numpy>=1.26",
+    "requests>=2.31",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+# Flat scripts at the repo root, not an installable package.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+addopts = "-q"
