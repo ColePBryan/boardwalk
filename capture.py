@@ -1,4 +1,4 @@
-"""Grab a single live frame from the Reolink RTSP stream."""
+"""Grab a single live frame from an RTSP camera (Reolink, or a phone camera app)."""
 
 import argparse
 import os
@@ -64,15 +64,15 @@ def grab_frame(url=DEFAULT_RTSP, flush=FLUSH_FRAMES, timeout_s=15):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Grab one frame from the RTSP camera.")
-    ap.add_argument("--url", default=DEFAULT_RTSP, help="RTSP URL")
+    ap = argparse.ArgumentParser(description="Grab one frame from an RTSP camera.")
+    ap.add_argument("--url", default=DEFAULT_RTSP,
+                    help="RTSP URL (Reolink by default; pass the phone's URL for that)")
     ap.add_argument("--sub", action="store_true", help="use the low-res sub stream")
     ap.add_argument("--save", default="out/frame.png", help="where to write the frame")
     args = ap.parse_args()
 
-    url = SUB_RTSP if args.sub else args.url
     try:
-        frame = grab_frame(url)
+        frame = grab_frame(SUB_RTSP if args.sub else args.url)
     except CaptureError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
