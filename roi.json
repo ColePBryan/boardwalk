@@ -1,4 +1,9 @@
 {
-  "roi": null,
+  "roi": [
+    422,
+    371,
+    1638,
+    1545
+  ],
   "_comment": "roi is [x, y, w, h] in pixels of the full frame, or null for the whole frame. Set it with: python roi.py --pick"
 }
