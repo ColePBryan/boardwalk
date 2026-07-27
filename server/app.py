@@ -71,6 +71,39 @@ async def board_view(request: Request, slug: str):
     })
 
 
+@app.get("/board/{slug}/place", response_class=HTMLResponse)
+async def place_view(request: Request, slug: str, step: int = 0):
+    recipe = load_recipe(slug)
+    if recipe is None:
+        return HTMLResponse("Board not found", status_code=404)
+    catalog = load_catalog()
+    return templates.TemplateResponse(request, "place.html", {
+        "recipe": recipe,
+        "catalog": catalog,
+        "slug": slug,
+        "step_index": step,
+        "is_last_step": step >= len(recipe["steps"]) - 1,
+    })
+
+
+@app.get("/board/{slug}/collect", response_class=HTMLResponse)
+async def collect_next(request: Request, slug: str, step: int = 0):
+    recipe = load_recipe(slug)
+    if recipe is None:
+        return HTMLResponse("Board not found", status_code=404)
+    if step >= len(recipe["steps"]):
+        return templates.TemplateResponse(request, "done.html", {
+            "recipe": recipe,
+        })
+    catalog = load_catalog()
+    return templates.TemplateResponse(request, "collect.html", {
+        "recipe": recipe,
+        "catalog": catalog,
+        "slug": slug,
+        "step_index": step,
+    })
+
+
 @app.post("/infer/detect")
 async def infer_detect(frame: str = Body(..., embed=True)):
     img = decode_frame(frame)

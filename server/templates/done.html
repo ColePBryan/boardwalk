@@ -1,0 +1,13 @@
+<!-- server/templates/done.html -->
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }} — Complete!{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-top: 4rem;">
+  <h2 style="color: #00d4aa; font-size: 2rem;">Assembly Complete!</h2>
+  <p style="margin: 1rem 0; font-size: 1.2rem;">{{ recipe.name }} is fully assembled.</p>
+  <a href="/" class="btn btn-primary" style="margin-top: 2rem; display: inline-block;">
+    Back to boards
+  </a>
+</div>
+{% endblock %}
