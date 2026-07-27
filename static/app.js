@@ -69,8 +69,6 @@ class ThroughLineApp {
   async loop() {
     if (!this.stream || this.state !== COLLECT) return;
 
-    this.ctx.drawImage(this.video, 0, 0);
-
     if (!this.inferring) {
       this.inferring = true;
       try {
@@ -106,6 +104,7 @@ class ThroughLineApp {
     const { detections } = await detectRes.json();
 
     if (!detections || detections.length === 0) {
+      this.tracker.update([]);
       this.ctx.drawImage(this.video, 0, 0);
       return;
     }
