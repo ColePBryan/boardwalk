@@ -1,7 +1,9 @@
 import base64
+from unittest.mock import patch
+
 import numpy as np
 import cv2
-from server.inference import decode_frame, detect_bodies, extract_metadata
+from server.inference import decode_frame, detect_bodies, extract_metadata, nms_filter
 
 
 def _make_test_frame(w=640, h=480):
@@ -28,10 +30,97 @@ def test_decode_frame_with_data_uri():
     assert decoded.shape[0] == 480
 
 
+def _pred(class_name, confidence, x1, y1, x2, y2):
+    return {
+        "class": class_name,
+        "confidence": confidence,
+        "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+        "cx": (x1 + x2) / 2, "cy": (y1 + y2) / 2,
+        "w": x2 - x1, "h": y2 - y1,
+    }
+
+
 def test_detect_bodies_returns_list():
-    # Without a real inference server, just verify the function signature
-    # and that it handles empty predictions gracefully
-    assert detect_bodies.__doc__ is not None or True
+    fake_preds = [
+        {"class": "resistor body", "confidence": 0.95,
+         "x1": 90, "y1": 90, "x2": 150, "y2": 150, "cx": 120, "cy": 120,
+         "w": 60, "h": 60},
+    ]
+    with patch("server.inference.infer.infer", return_value=fake_preds) as mocked:
+        frame = np.zeros((10, 10, 3), dtype=np.uint8)
+        result = detect_bodies(frame)
+
+    mocked.assert_called_once()
+    assert result == [
+        {"class": "resistor body", "confidence": 0.95,
+         "x1": 90, "y1": 90, "x2": 150, "y2": 150, "cx": 120, "cy": 120},
+    ]
+
+
+def test_nms_filter_suppresses_overlapping_boxes():
+    high_conf = _pred("red resistor band", 0.9, 100, 100, 140, 140)
+    overlapping_low_conf = _pred("red resistor band", 0.5, 105, 105, 145, 145)
+    separate = _pred("blue resistor band", 0.7, 300, 300, 340, 340)
+
+    kept = nms_filter([high_conf, overlapping_low_conf, separate])
+
+    assert len(kept) == 2
+    assert high_conf in kept
+    assert separate in kept
+    assert overlapping_low_conf not in kept
+
+
+def test_nms_filter_caps_results_at_max_bands():
+    # Five non-overlapping boxes with distinct confidences; nms_filter should
+    # keep only the top MAX_BANDS (4) by confidence.
+    preds = [
+        _pred("black resistor band", 0.10, 0, 0, 10, 10),
+        _pred("brown resistor band", 0.90, 20, 0, 30, 10),
+        _pred("red resistor band", 0.80, 40, 0, 50, 10),
+        _pred("orange resistor band", 0.70, 60, 0, 70, 10),
+        _pred("yellow resistor band", 0.60, 80, 0, 90, 10),
+    ]
+
+    kept = nms_filter(preds)
+
+    assert len(kept) == 4
+    kept_confidences = sorted((p["confidence"] for p in kept), reverse=True)
+    assert kept_confidences == [0.90, 0.80, 0.70, 0.60]
+
+
+def test_extract_metadata_filters_spatially_dedupes_and_falls_back_to_reversed_order():
+    body = {
+        "class": "resistor body", "confidence": 0.95,
+        "x1": 90, "y1": 90, "x2": 150, "y2": 150, "cx": 120, "cy": 120,
+    }
+
+    # In cx order the raw band colors are brown, black, white, gold.
+    # decode_bands fails on this order because "white" is not a valid
+    # multiplier color (and has no confusion substitute), so extract_metadata
+    # must fall back to the reversed order, where correct_bands maps the
+    # leading "gold" -> "yellow" (a valid digit) and decoding succeeds.
+    band_preds = [
+        _pred("brown resistor band", 0.9, 100, 115, 110, 125),   # cx=105
+        _pred("black resistor band", 0.9, 110, 115, 120, 125),   # cx=115
+        _pred("white resistor band", 0.9, 120, 115, 130, 125),   # cx=125
+        _pred("gold resistor band", 0.9, 130, 115, 140, 125),    # cx=135
+        # Overlapping, lower-confidence duplicate of the "white" band -
+        # should be suppressed by NMS.
+        _pred("white resistor band", 0.3, 121, 115, 131, 125),   # cx=126
+        # Far outside the body's bounding box (+ pad) - should be excluded
+        # by the spatial filter entirely.
+        _pred("green resistor band", 0.99, 490, 115, 510, 125),  # cx=500
+    ]
+
+    with patch("server.inference.infer.infer", return_value=band_preds) as mocked:
+        results = extract_metadata(None, [body])
+
+    mocked.assert_called_once()
+    assert len(results) == 1
+    result = results[0]
+    assert result["x1"] == 90 and result["cy"] == 120  # original body fields preserved
+    assert result["bands"] == ["yellow", "white", "black", "brown"]
+    assert result["value"] == "49"
 
 
 def test_correct_bands_yellow_to_gold_tolerance():

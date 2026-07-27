@@ -1,4 +1,5 @@
 # server/app.py
+import html
 import json
 import os
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 import yaml
 from fastapi import Body, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -29,7 +30,7 @@ app.add_middleware(
 @app.exception_handler(Exception)
 async def generic_error(request: Request, exc: Exception):
     return HTMLResponse(
-        f"<h2>Error</h2><p>{exc}</p><a href='/'>Back to boards</a>",
+        f"<h2>Error</h2><p>{html.escape(str(exc))}</p><a href='/'>Back to boards</a>",
         status_code=500,
     )
 
@@ -124,7 +125,12 @@ async def collect_next(request: Request, slug: str, step: int = 0):
 
 @app.post("/infer/detect")
 async def infer_detect(frame: str = Body(..., embed=True)):
-    img = decode_frame(frame)
+    try:
+        img = decode_frame(frame)
+    except Exception:
+        return JSONResponse({"error": "invalid frame data"}, status_code=400)
+    if img is None:
+        return JSONResponse({"error": "could not decode image"}, status_code=400)
     detections = detect_bodies(img)
     return {"detections": detections}
 
@@ -134,7 +140,12 @@ async def infer_metadata(
     frame: str = Body(...),
     bodies: str = Body(...),
 ):
-    img = decode_frame(frame)
+    try:
+        img = decode_frame(frame)
+    except Exception:
+        return JSONResponse({"error": "invalid frame data"}, status_code=400)
+    if img is None:
+        return JSONResponse({"error": "could not decode image"}, status_code=400)
     body_list = json.loads(bodies) if isinstance(bodies, str) else bodies
     parts = extract_metadata(img, body_list)
     return {"parts": parts}
