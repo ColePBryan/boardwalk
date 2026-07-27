@@ -1,0 +1,20 @@
+name: "Practice Board A"
+board_image: "boards/practice-a.jpg"
+description: "Basic through-hole practice board with resistors"
+
+steps:
+  - name: "Resistors"
+    description: "Collect and place the resistors"
+    parts:
+      - id: R1
+        type: resistor
+        value: "220"
+        placement: "Top left position, vertical orientation"
+      - id: R2
+        type: resistor
+        value: "1K"
+        placement: "Top right position, vertical orientation"
+      - id: R3
+        type: resistor
+        value: "4.7K"
+        placement: "Bottom left position, horizontal orientation"

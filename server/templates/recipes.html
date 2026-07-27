@@ -1,0 +1,16 @@
+<!-- server/templates/recipes.html -->
+{% extends "base.html" %}
+{% block title %}Select Board{% endblock %}
+
+{% block content %}
+<h2>Select a board</h2>
+<div class="recipe-list">
+  {% for board in boards %}
+  <a href="/board/{{ board.slug }}" class="recipe-card">
+    <h3>{{ board.name }}</h3>
+    <p>{{ board.description }}</p>
+    <p class="step-count">{{ board.step_count }} steps, {{ board.part_count }} parts</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

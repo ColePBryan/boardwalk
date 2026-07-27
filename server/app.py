@@ -1,0 +1,68 @@
+# server/app.py
+import os
+from pathlib import Path
+
+import yaml
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "config"
+STATIC = ROOT / "static"
+
+app = FastAPI()
+app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+
+def load_catalog():
+    with open(CONFIG / "parts-catalog.yaml") as f:
+        return yaml.safe_load(f)
+
+
+def load_recipe(slug):
+    path = CONFIG / "boards" / f"{slug}.yaml"
+    if not path.exists():
+        return None
+    with open(path) as f:
+        return yaml.safe_load(f)
+
+
+def list_boards():
+    boards_dir = CONFIG / "boards"
+    boards = []
+    for p in sorted(boards_dir.glob("*.yaml")):
+        with open(p) as f:
+            recipe = yaml.safe_load(f)
+        part_count = sum(len(s["parts"]) for s in recipe.get("steps", []))
+        boards.append({
+            "slug": p.stem,
+            "name": recipe["name"],
+            "description": recipe.get("description", ""),
+            "step_count": len(recipe.get("steps", [])),
+            "part_count": part_count,
+        })
+    return boards
+
+
+@app.get("/", response_class=HTMLResponse)
+async def recipe_list(request: Request):
+    return templates.TemplateResponse(request, "recipes.html", {
+        "boards": list_boards(),
+    })
+
+
+@app.get("/board/{slug}", response_class=HTMLResponse)
+async def board_view(request: Request, slug: str):
+    recipe = load_recipe(slug)
+    if recipe is None:
+        return HTMLResponse("Board not found", status_code=404)
+    catalog = load_catalog()
+    return templates.TemplateResponse(request, "collect.html", {
+        "recipe": recipe,
+        "catalog": catalog,
+        "slug": slug,
+        "step_index": 0,
+    })

@@ -1,0 +1,98 @@
+resistor:
+  detect_model: "resistor-body/1"
+  metadata_model: "resistor-band-color-jdshk/2"
+  verify_by: value
+  band_count: 4
+  band_hints:
+    # Per-position constraints: which colors are structurally valid
+    digit: [black, brown, red, orange, yellow, green, blue, violet, grey, white]
+    multiplier: [black, brown, red, orange, yellow, green, blue, gold, silver]
+    tolerance: [gold, silver, brown, red, green, blue, violet, grey]
+    # Common model confusions (visually similar colors)
+    confusions:
+      yellow: gold
+      gold: yellow
+      grey: silver
+      silver: grey
+      brown: black
+      black: brown
+  values:
+    "1":
+      bands: [brown, black, gold, gold]
+    "2.2":
+      bands: [red, red, gold, gold]
+    "3.3":
+      bands: [orange, orange, gold, gold]
+    "4.7":
+      bands: [yellow, violet, gold, gold]
+    "10":
+      bands: [brown, black, black, gold]
+    "22":
+      bands: [red, red, black, gold]
+    "47":
+      bands: [yellow, violet, black, gold]
+    "68":
+      bands: [blue, grey, black, gold]
+    "100":
+      bands: [brown, black, brown, gold]
+    "120":
+      bands: [brown, red, brown, gold]
+    "220":
+      bands: [red, red, brown, gold]
+    "330":
+      bands: [orange, orange, brown, gold]
+    "470":
+      bands: [yellow, violet, brown, gold]
+    "560":
+      bands: [green, blue, brown, gold]
+    "680":
+      bands: [blue, grey, brown, gold]
+    "1K":
+      bands: [brown, black, red, gold]
+    "2K":
+      bands: [red, black, red, gold]
+    "2.2K":
+      bands: [red, red, red, gold]
+    "3.3K":
+      bands: [orange, orange, red, gold]
+    "4.7K":
+      bands: [yellow, violet, red, gold]
+    "5.6K":
+      bands: [green, blue, red, gold]
+    "10K":
+      bands: [brown, black, orange, gold]
+    "22K":
+      bands: [red, red, orange, gold]
+    "47K":
+      bands: [yellow, violet, orange, gold]
+    "100K":
+      bands: [brown, black, yellow, gold]
+    "220K":
+      bands: [red, red, yellow, gold]
+    "470K":
+      bands: [yellow, violet, yellow, gold]
+    "1M":
+      bands: [brown, black, green, gold]
+    "10M":
+      bands: [brown, black, blue, gold]
+
+led:
+  detect_model: null
+  metadata_model: null
+  verify_by: color
+  polarity: true
+  values:
+    red: {}
+    green: {}
+    yellow: {}
+    blue: {}
+    white: {}
+
+capacitor:
+  detect_model: null
+  metadata_model: null
+  verify_by: marking
+  polarity: true
+  subtypes:
+    electrolytic: {}
+    ceramic: {}
