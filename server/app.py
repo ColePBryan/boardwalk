@@ -1,12 +1,15 @@
 # server/app.py
+import json
 import os
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, Request
+from fastapi import Body, FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+
+from server.inference import decode_frame, detect_bodies, extract_metadata
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -66,3 +69,21 @@ async def board_view(request: Request, slug: str):
         "slug": slug,
         "step_index": 0,
     })
+
+
+@app.post("/infer/detect")
+async def infer_detect(frame: str = Body(..., embed=True)):
+    img = decode_frame(frame)
+    detections = detect_bodies(img)
+    return {"detections": detections}
+
+
+@app.post("/infer/metadata")
+async def infer_metadata(
+    frame: str = Body(...),
+    bodies: str = Body(...),
+):
+    img = decode_frame(frame)
+    body_list = json.loads(bodies) if isinstance(bodies, str) else bodies
+    parts = extract_metadata(img, body_list)
+    return {"parts": parts}
