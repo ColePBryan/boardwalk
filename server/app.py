@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 from fastapi import Body, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -16,6 +17,23 @@ CONFIG = ROOT / "config"
 STATIC = ROOT / "static"
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(Exception)
+async def generic_error(request: Request, exc: Exception):
+    return HTMLResponse(
+        f"<h2>Error</h2><p>{exc}</p><a href='/'>Back to boards</a>",
+        status_code=500,
+    )
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 

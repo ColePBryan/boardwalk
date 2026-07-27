@@ -49,3 +49,13 @@ header h1 a { color: #00d4aa; text-decoration: none; }
 
 .placement-hint { font-size: 1.1rem; color: #ffaa00; margin: 1rem 0; }
 .board-image { width: 100%; border-radius: 4px; }
+
+@media (max-width: 768px) {
+  .two-panel { grid-template-columns: 1fr; }
+}
+
+.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+
+h2 { margin: 1rem 0; }
+h3 { margin-bottom: 0.75rem; color: #00d4aa; }
+p { margin: 0.5rem 0; }
