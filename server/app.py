@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 
+import cv2
+import numpy as np
 import yaml
 from fastapi import Body, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +13,12 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from server.inference import decode_frame, detect_bodies, extract_metadata
+from server.api import router as api_router
+from server.capture import router as capture_router
+from server.recipes import list_boards, load_catalog, load_recipe
+from starlette.websockets import WebSocket, WebSocketDisconnect
+
+from server.inference import decode_frame, detect_bodies, extract_metadata, full_infer
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -35,38 +42,10 @@ async def generic_error(request: Request, exc: Exception):
     )
 
 
+app.include_router(capture_router)
+app.include_router(api_router)
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
-
-
-def load_catalog():
-    with open(CONFIG / "parts-catalog.yaml") as f:
-        return yaml.safe_load(f)
-
-
-def load_recipe(slug):
-    path = CONFIG / "boards" / f"{slug}.yaml"
-    if not path.exists():
-        return None
-    with open(path) as f:
-        return yaml.safe_load(f)
-
-
-def list_boards():
-    boards_dir = CONFIG / "boards"
-    boards = []
-    for p in sorted(boards_dir.glob("*.yaml")):
-        with open(p) as f:
-            recipe = yaml.safe_load(f)
-        part_count = sum(len(s["parts"]) for s in recipe.get("steps", []))
-        boards.append({
-            "slug": p.stem,
-            "name": recipe["name"],
-            "description": recipe.get("description", ""),
-            "step_count": len(recipe.get("steps", [])),
-            "part_count": part_count,
-        })
-    return boards
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -123,6 +102,11 @@ async def collect_next(request: Request, slug: str, step: int = 0):
     })
 
 
+@app.get("/capture", response_class=HTMLResponse)
+async def capture_view(request: Request):
+    return templates.TemplateResponse(request, "capture.html", {})
+
+
 @app.post("/infer/detect")
 async def infer_detect(frame: str = Body(..., embed=True)):
     try:
@@ -149,3 +133,32 @@ async def infer_metadata(
     body_list = json.loads(bodies) if isinstance(bodies, str) else bodies
     parts = extract_metadata(img, body_list)
     return {"parts": parts}
+
+
+@app.post("/infer/full")
+async def infer_full(frame: str = Body(..., embed=True)):
+    try:
+        img = decode_frame(frame)
+    except Exception:
+        return JSONResponse({"error": "invalid frame data"}, status_code=400)
+    if img is None:
+        return JSONResponse({"error": "could not decode image"}, status_code=400)
+    parts = full_infer(img)
+    return {"parts": parts}
+
+
+@app.websocket("/ws/infer")
+async def ws_infer(ws: WebSocket):
+    await ws.accept()
+    try:
+        while True:
+            data = await ws.receive_bytes()
+            arr = np.frombuffer(data, dtype=np.uint8)
+            img = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+            if img is None:
+                await ws.send_json({"error": "could not decode image"})
+                continue
+            parts = full_infer(img)
+            await ws.send_json({"parts": parts})
+    except WebSocketDisconnect:
+        pass
