@@ -125,33 +125,98 @@ def test_extract_metadata_filters_spatially_dedupes_and_falls_back_to_reversed_o
 
 def test_correct_bands_yellow_to_gold_tolerance():
     from server.inference import correct_bands
-    # brown-black-yellow-yellow -> brown-black-yellow-gold (100K)
-    result = correct_bands(["brown", "black", "yellow", "yellow"])
-    assert result == ["brown", "black", "yellow", "gold"]
+    # brown-black-yellow-yellow: reversed [yellow,yellow,black,brown] has
+    # 0 violations vs forward's 1, so reversal wins structurally (44 ohm).
+    colors, was_reversed = correct_bands(["brown", "black", "yellow", "yellow"])
+    assert colors == ["yellow", "yellow", "black", "brown"]
+    assert was_reversed is True
 
 
 def test_correct_bands_no_change_when_valid():
     from server.inference import correct_bands
-    result = correct_bands(["red", "red", "brown", "gold"])
-    assert result == ["red", "red", "brown", "gold"]
+    colors, was_reversed = correct_bands(["red", "red", "brown", "gold"])
+    assert colors == ["red", "red", "brown", "gold"]
+    assert was_reversed is False
 
 
 def test_correct_bands_grey_to_silver_tolerance():
     from server.inference import correct_bands
-    # brown-black-red-grey -> stays (grey IS valid tolerance)
-    result = correct_bands(["brown", "black", "red", "grey"])
-    assert result == ["brown", "black", "red", "grey"]
+    colors, was_reversed = correct_bands(["brown", "black", "red", "grey"])
+    assert colors == ["brown", "black", "red", "grey"]
+    assert was_reversed is False
 
 
 def test_correct_bands_gold_to_yellow_multiplier():
     from server.inference import correct_bands
-    # brown-black-gold-gold -> brown-black-yellow-gold if gold not valid as mult?
-    # Actually gold IS a valid multiplier (0.1), so no correction needed
-    result = correct_bands(["brown", "black", "gold", "gold"])
-    assert result == ["brown", "black", "gold", "gold"]
+    # brown-black-gold-gold: gold IS a valid multiplier (0.1), no correction
+    colors, was_reversed = correct_bands(["brown", "black", "gold", "gold"])
+    assert colors == ["brown", "black", "gold", "gold"]
+    assert was_reversed is False
 
 
 def test_correct_bands_short_list_unchanged():
     from server.inference import correct_bands
-    result = correct_bands(["red", "red", "brown"])
-    assert result == ["red", "red", "brown"]
+    colors, was_reversed = correct_bands(["red", "red", "brown"])
+    assert colors == ["red", "red", "brown"]
+    assert was_reversed is False
+
+
+def test_detect_and_infer_runs_parallel():
+    from server.inference import detect_and_infer
+
+    body_preds = [
+        {"class": "resistor body", "confidence": 0.95,
+         "x1": 90, "y1": 90, "x2": 150, "y2": 150, "cx": 120, "cy": 120,
+         "w": 60, "h": 60},
+    ]
+    band_preds = [
+        _pred("brown resistor band", 0.9, 100, 115, 110, 125),
+        _pred("black resistor band", 0.9, 120, 115, 130, 125),
+    ]
+
+    call_count = {"n": 0}
+
+    def mock_infer(frame, model, confidence):
+        call_count["n"] += 1
+        if "body" in model:
+            return body_preds
+        return band_preds
+
+    with patch("server.inference.infer.infer", side_effect=mock_infer):
+        frame = np.zeros((10, 10, 3), dtype=np.uint8)
+        bodies, bands = detect_and_infer(frame)
+
+    assert call_count["n"] == 2
+    assert len(bodies) == 1
+    assert bodies[0]["x1"] == 90
+    assert len(bands) == 2
+
+
+def test_full_infer_single_call():
+    from server.inference import full_infer
+
+    body_preds = [
+        {"class": "resistor body", "confidence": 0.95,
+         "x1": 90, "y1": 90, "x2": 150, "y2": 150, "cx": 120, "cy": 120,
+         "w": 60, "h": 60},
+    ]
+    band_preds = [
+        _pred("brown resistor band", 0.9, 100, 115, 110, 125),
+        _pred("black resistor band", 0.9, 110, 115, 120, 125),
+        _pred("red resistor band", 0.9, 120, 115, 130, 125),
+        _pred("gold resistor band", 0.9, 130, 115, 140, 125),
+    ]
+
+    def mock_infer(frame, model, confidence):
+        if "body" in model:
+            return body_preds
+        return band_preds
+
+    with patch("server.inference.infer.infer", side_effect=mock_infer):
+        frame = np.zeros((10, 10, 3), dtype=np.uint8)
+        results = full_infer(frame)
+
+    assert len(results) == 1
+    assert results[0]["value"] == "1K"
+    assert results[0]["bands"] == ["brown", "black", "red", "gold"]
+    assert results[0]["x1"] == 90

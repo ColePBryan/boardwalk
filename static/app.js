@@ -4,6 +4,7 @@ const COLLECT = "COLLECT_PARTS";
 const PLACE = "PLACE_PARTS";
 const TEMPORAL_WINDOW = 5;
 const TEMPORAL_QUORUM = 3;
+const INFER_EVERY_N = 5;
 
 class ThroughLineApp {
   constructor(recipe, catalog) {
@@ -14,11 +15,15 @@ class ThroughLineApp {
     this.tracker = new SimpleTracker(0.3, 10);
     this.checklist = {};      // partId -> {status, trackId, value, bands}
     this.valueHistory = {};   // trackId -> [{value, bands}, ...]
-    this.inferring = false;
     this.video = null;
     this.canvas = null;
     this.ctx = null;
     this.stream = null;
+    this.ws = null;
+    this.inferring = false;
+    this.frameCount = 0;
+    this.lastParts = [];
+    this.lastStabilized = [];
     this.initStep();
   }
 
@@ -31,6 +36,9 @@ class ThroughLineApp {
     this.checklist = {};
     this.valueHistory = {};
     this.tracker.reset();
+    this.lastParts = [];
+    this.lastStabilized = [];
+    this.frameCount = 0;
     for (const part of step.parts) {
       this.checklist[part.id] = { status: "pending", trackId: null, value: null, bands: [] };
     }
@@ -51,7 +59,9 @@ class ThroughLineApp {
       await this.video.play();
       this.canvas.width = this.video.videoWidth;
       this.canvas.height = this.video.videoHeight;
-      this.loop();
+      this.connectWebSocket();
+      this.renderLoop();
+      this.inferenceLoop();
     } catch (err) {
       console.error("Camera error:", err);
       document.getElementById("camera-error").textContent =
@@ -59,17 +69,37 @@ class ThroughLineApp {
     }
   }
 
+  connectWebSocket() {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    this.ws = new WebSocket(`${proto}//${location.host}/ws/infer`);
+    this.ws.binaryType = "arraybuffer";
+    this.ws.onclose = () => {
+      this.ws = null;
+    };
+  }
+
   stopCamera() {
     if (this.stream) {
       this.stream.getTracks().forEach(t => t.stop());
       this.stream = null;
     }
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
   }
 
-  async loop() {
+  renderLoop() {
+    if (!this.stream || this.state !== COLLECT) return;
+    this.drawDetections(this.lastStabilized);
+    requestAnimationFrame(() => this.renderLoop());
+  }
+
+  async inferenceLoop() {
     if (!this.stream || this.state !== COLLECT) return;
 
-    if (!this.inferring) {
+    this.frameCount++;
+    if (this.frameCount % INFER_EVERY_N === 0 && !this.inferring) {
       this.inferring = true;
       try {
         await this.runInference();
@@ -79,7 +109,19 @@ class ThroughLineApp {
       this.inferring = false;
     }
 
-    requestAnimationFrame(() => this.loop());
+    setTimeout(() => this.inferenceLoop(), 33);
+  }
+
+  captureFrameBlob() {
+    return new Promise(resolve => {
+      const tmpCanvas = document.createElement("canvas");
+      const scale = 640 / this.video.videoWidth;
+      tmpCanvas.width = 640;
+      tmpCanvas.height = Math.round(this.video.videoHeight * scale);
+      const tmpCtx = tmpCanvas.getContext("2d");
+      tmpCtx.drawImage(this.video, 0, 0, tmpCanvas.width, tmpCanvas.height);
+      tmpCanvas.toBlob(resolve, "image/jpeg", 0.65);
+    });
   }
 
   captureFrame() {
@@ -89,35 +131,24 @@ class ThroughLineApp {
     tmpCanvas.height = Math.round(this.video.videoHeight * scale);
     const tmpCtx = tmpCanvas.getContext("2d");
     tmpCtx.drawImage(this.video, 0, 0, tmpCanvas.width, tmpCanvas.height);
-    return tmpCanvas.toDataURL("image/jpeg", 0.85);
+    return tmpCanvas.toDataURL("image/jpeg", 0.65);
   }
 
   async runInference() {
-    const frameData = this.captureFrame();
+    let parts;
 
-    // Stage 1: detect bodies
-    const detectRes = await fetch("/infer/detect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ frame: frameData }),
-    });
-    const { detections } = await detectRes.json();
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      parts = await this.inferViaWebSocket();
+    } else {
+      parts = await this.inferViaHTTP();
+    }
 
-    if (!detections || detections.length === 0) {
+    if (!parts || parts.length === 0) {
       this.tracker.update([]);
-      this.ctx.drawImage(this.video, 0, 0);
+      this.lastStabilized = [];
       return;
     }
 
-    // Stage 2: get metadata (single call)
-    const metaRes = await fetch("/infer/metadata", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ frame: frameData, bodies: JSON.stringify(detections) }),
-    });
-    const { parts } = await metaRes.json();
-
-    // Scale detections back to display resolution
     const scaleX = this.canvas.width / 640;
     const scaleY = this.canvas.height / (Math.round(this.video.videoHeight * (640 / this.video.videoWidth)));
     const scaled = parts.map(p => ({
@@ -126,17 +157,41 @@ class ThroughLineApp {
       x2: Math.round(p.x2 * scaleX), y2: Math.round(p.y2 * scaleY),
     }));
 
-    // Track
     const tracked = this.tracker.update(scaled);
-
-    // Temporal stabilization
     const stabilized = this.stabilize(tracked);
-
-    // Match to checklist
     this.matchToChecklist(stabilized);
+    this.lastStabilized = stabilized;
+  }
 
-    // Draw
-    this.drawDetections(stabilized);
+  async inferViaWebSocket() {
+    const blob = await this.captureFrameBlob();
+    const buffer = await blob.arrayBuffer();
+    this.ws.send(buffer);
+
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        this.ws.onmessage = null;
+        reject(new Error("WebSocket inference timeout"));
+      }, 10000);
+
+      this.ws.onmessage = (event) => {
+        clearTimeout(timeout);
+        this.ws.onmessage = null;
+        const data = JSON.parse(event.data);
+        resolve(data.parts || []);
+      };
+    });
+  }
+
+  async inferViaHTTP() {
+    const frameData = this.captureFrame();
+    const res = await fetch("/infer/full", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frame: frameData }),
+    });
+    const data = await res.json();
+    return data.parts || [];
   }
 
   stabilize(tracked) {
@@ -176,10 +231,9 @@ class ThroughLineApp {
     for (const det of tracked) {
       if (!det.stableValue) continue;
 
-      // Find a pending checklist item that matches
       for (const part of neededParts) {
         const entry = this.checklist[part.id];
-        if (entry.status === "green" && entry.trackId === det.trackId) break; // already matched
+        if (entry.status === "green" && entry.trackId === det.trackId) break;
         if (entry.status !== "pending") continue;
         if (part.type === "resistor" && det.stableValue === part.value) {
           entry.status = "green";
@@ -191,12 +245,11 @@ class ThroughLineApp {
       }
     }
 
-    // Check for tracks that left the frame (age > maxAge) — revert their checklist slots
     const activeTrackIds = new Set(tracked.map(t => t.trackId));
     for (const part of neededParts) {
       const entry = this.checklist[part.id];
       if (entry.status === "green" && entry.trackId && !activeTrackIds.has(entry.trackId)) {
-        // Track lost — but don't revert immediately, tracker has maxAge buffer
+        // Track lost — tracker's maxAge handles grace period
       }
     }
 
@@ -215,6 +268,8 @@ class ThroughLineApp {
 
   drawDetections(tracked) {
     this.ctx.drawImage(this.video, 0, 0);
+    if (!tracked || tracked.length === 0) return;
+
     const COLORS = { green: "#00d4aa", red: "#ff4444", yellow: "#ffaa00" };
     const BAND_COLORS = {
       black: "#222", brown: "#8B4513", red: "#dc0000", orange: "#ff8000",
@@ -230,7 +285,6 @@ class ThroughLineApp {
       this.ctx.lineWidth = 3;
       this.ctx.strokeRect(det.x1, det.y1, det.x2 - det.x1, det.y2 - det.y1);
 
-      // Label
       const label = det.stableValue
         ? `#${det.trackId} ${det.stableValue}`
         : `#${det.trackId} ?`;
@@ -238,7 +292,6 @@ class ThroughLineApp {
       this.ctx.fillStyle = color;
       this.ctx.fillText(label, det.x1, det.y1 - 28);
 
-      // Band color indicators
       const bands = det.stableBands || [];
       let bx = det.x1;
       const by = det.y1 - 22;
@@ -286,7 +339,6 @@ class ThroughLineApp {
   confirmParts() {
     this.stopCamera();
     this.state = PLACE;
-    // Transition to placement view via HTMX
     window.location.href = `/board/${this.recipe.slug}/place?step=${this.stepIndex}`;
   }
 }

@@ -1,6 +1,7 @@
 import base64
 import sys
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -9,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import infer
 
 BODY_MODEL = "resistor-body/1"
-BAND_MODEL = "resistor-band-color-jdshk/2"
+BAND_MODEL = "resistor-band-color-jdshk/6"
 BODY_CONFIDENCE = 0.30
 BAND_CONFIDENCE = 0.25
 NMS_IOU_THRESHOLD = 0.4
@@ -66,25 +67,27 @@ CONFUSIONS = {
 }
 
 
-def correct_bands(colors, hints=None):
-    """Try to fix misclassified band colors using structural constraints.
-
-    For 4-band resistors: [digit, digit, multiplier, tolerance].
-    If a color violates its position constraint and has a known confusion
-    substitute that satisfies the constraint, swap it in.
-    Returns the corrected color list (or original if no correction needed).
-    """
+def _count_violations(colors):
+    """Count how many bands violate their position constraint."""
     if len(colors) != 4:
-        return colors
-
-    confusions = (hints or {}).get("confusions", CONFUSIONS)
+        return len(colors)
     constraints = [
-        BAND_CONSTRAINTS.get((hints or {}).get("digit"), BAND_CONSTRAINTS["digit"]),
-        BAND_CONSTRAINTS.get((hints or {}).get("digit"), BAND_CONSTRAINTS["digit"]),
-        BAND_CONSTRAINTS.get((hints or {}).get("multiplier"), BAND_CONSTRAINTS["multiplier"]),
-        BAND_CONSTRAINTS.get((hints or {}).get("tolerance"), BAND_CONSTRAINTS["tolerance"]),
+        BAND_CONSTRAINTS["digit"],
+        BAND_CONSTRAINTS["digit"],
+        BAND_CONSTRAINTS["multiplier"],
+        BAND_CONSTRAINTS["tolerance"],
     ]
+    return sum(1 for c, valid in zip(colors, constraints) if c not in valid)
 
+
+def _apply_substitutions(colors, confusions):
+    """Fix individual band colors using known confusion pairs."""
+    constraints = [
+        BAND_CONSTRAINTS["digit"],
+        BAND_CONSTRAINTS["digit"],
+        BAND_CONSTRAINTS["multiplier"],
+        BAND_CONSTRAINTS["tolerance"],
+    ]
     corrected = list(colors)
     for i, (color, valid_set) in enumerate(zip(colors, constraints)):
         if color not in valid_set:
@@ -92,6 +95,40 @@ def correct_bands(colors, hints=None):
             if sub and sub in valid_set:
                 corrected[i] = sub
     return corrected
+
+
+def correct_bands(colors, hints=None):
+    """Fix misclassified band colors using structural constraints.
+
+    For 4-band resistors: [digit, digit, multiplier, tolerance].
+    First checks if reversing the order produces fewer constraint
+    violations (e.g. gold-X-X-X → X-X-X-gold). Then applies known
+    confusion substitutions on the better orientation.
+    When violations are equal, tries both and picks whichever decodes.
+
+    Returns (corrected_colors, was_reversed).
+    """
+    if len(colors) != 4:
+        return colors, False
+
+    confusions = (hints or {}).get("confusions", CONFUSIONS)
+
+    fwd_violations = _count_violations(colors)
+    rev = list(reversed(colors))
+    rev_violations = _count_violations(rev)
+
+    if rev_violations < fwd_violations:
+        return _apply_substitutions(rev, confusions), True
+    if fwd_violations < rev_violations:
+        return _apply_substitutions(colors, confusions), False
+
+    fwd_sub = _apply_substitutions(colors, confusions)
+    if decode_bands(fwd_sub) is not None:
+        return fwd_sub, False
+    rev_sub = _apply_substitutions(rev, confusions)
+    if decode_bands(rev_sub) is not None:
+        return rev_sub, True
+    return fwd_sub, False
 
 
 def decode_bands(colors):
@@ -113,6 +150,17 @@ def format_value(ohms):
     return f"{ohms:g}"
 
 
+def sort_bands_along_body(bands, body):
+    """Sort band detections along the resistor body's long axis."""
+    bw = body["x2"] - body["x1"]
+    bh = body["y2"] - body["y1"]
+    if bh > bw:
+        bands.sort(key=lambda p: p["cy"])
+    else:
+        bands.sort(key=lambda p: p["cx"])
+    return bands
+
+
 def detect_bodies(frame):
     """Run body detection on a frame. Returns list of detection dicts."""
     preds = infer.infer(frame, BODY_MODEL, confidence=BODY_CONFIDENCE)
@@ -122,6 +170,44 @@ def detect_bodies(frame):
          "cx": p["cx"], "cy": p["cy"]}
         for p in preds
     ]
+
+
+def detect_and_infer(frame, hints=None):
+    """Run body + band models in parallel, return (bodies, band_preds)."""
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        body_future = pool.submit(infer.infer, frame, BODY_MODEL, BODY_CONFIDENCE)
+        band_future = pool.submit(infer.infer, frame, BAND_MODEL, BAND_CONFIDENCE)
+        bodies = body_future.result()
+        band_preds = band_future.result()
+    body_dicts = [
+        {"class": p["class"], "confidence": p["confidence"],
+         "x1": p["x1"], "y1": p["y1"], "x2": p["x2"], "y2": p["y2"],
+         "cx": p["cx"], "cy": p["cy"]}
+        for p in bodies
+    ]
+    return body_dicts, band_preds
+
+
+def full_infer(frame, hints=None):
+    """Single-call: detect bodies + classify bands in parallel, return assembled results."""
+    bodies, band_preds = detect_and_infer(frame, hints)
+    results = []
+    for body in bodies:
+        x1, y1, x2, y2 = body["x1"], body["y1"], body["x2"], body["y2"]
+        filtered = [
+            p for p in band_preds
+            if (x1 - BAND_PAD) <= p["cx"] <= (x2 + BAND_PAD)
+            and (y1 - BAND_PAD) <= p["cy"] <= (y2 + BAND_PAD)
+        ]
+        filtered = nms_filter(filtered)
+        filtered = sort_bands_along_body(filtered, body)
+        colors = [strip_band_suffix(p["class"]) for p in filtered]
+        colors, was_reversed = correct_bands(colors, hints)
+        if was_reversed:
+            filtered = list(reversed(filtered))
+        value = decode_bands(colors)
+        results.append({**body, "value": value, "bands": colors})
+    return results
 
 
 def extract_metadata(frame, bodies, hints=None):
@@ -137,17 +223,13 @@ def extract_metadata(frame, bodies, hints=None):
             and (y1 - BAND_PAD) <= p["cy"] <= (y2 + BAND_PAD)
         ]
         filtered = nms_filter(filtered)
-        filtered.sort(key=lambda p: p["cx"])
+        filtered = sort_bands_along_body(filtered, body)
         colors = [strip_band_suffix(p["class"]) for p in filtered]
 
-        # Apply structural correction before decoding
-        colors = correct_bands(colors, hints)
+        colors, was_reversed = correct_bands(colors, hints)
+        if was_reversed:
+            filtered = list(reversed(filtered))
         value = decode_bands(colors)
-        if value is None:
-            rev = correct_bands(list(reversed(colors)), hints)
-            value = decode_bands(rev)
-            if value is not None:
-                colors = rev
 
         results.append({
             **body,

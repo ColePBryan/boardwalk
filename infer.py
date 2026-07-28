@@ -59,7 +59,7 @@ def api_key():
     return key
 
 
-def encode_jpeg(frame, quality=95):
+def encode_jpeg(frame, quality=70):
     ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, quality])
     if not ok:
         raise InferError("Failed to JPEG-encode the frame")

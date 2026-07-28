@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Dataset Capture{% endblock %}
+
+{% block head %}
+<script src="/static/capture.js"></script>
+{% endblock %}
+
+{% block header %}
+<span>Dataset Capture</span>
+<a href="/capture/stats-view" style="color:#888; font-size:0.9rem; margin-left:1rem;">Dataset Stats</a>
+{% endblock %}
+
+{% block content %}
+<div class="capture-controls">
+  <label>Component:
+    <select id="comp-type" onchange="captureApp.switchType(this.value)">
+      <option value="resistor">Resistor</option>
+      <option value="led">LED</option>
+      <option value="capacitor">Capacitor</option>
+      <option value="diode">Diode</option>
+      <option value="other">Other</option>
+    </select>
+  </label>
+</div>
+
+<div class="two-panel">
+  <div class="panel camera-feed">
+    <video id="cap-video" autoplay playsinline style="display:none"></video>
+    <canvas id="cap-canvas"></canvas>
+    <p id="cap-error" style="color: #ff4444"></p>
+    <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+      <button class="btn btn-primary" id="capture-btn" onclick="captureApp.capture()">Capture</button>
+      <button class="btn btn-secondary" id="recapture-btn" onclick="captureApp.recapture()" style="display:none">Recapture</button>
+      <label style="margin-left:auto; font-size:0.85rem; color:#888;">View:
+        <select id="color-mode" class="capture-controls select" style="padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;"></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="panel" id="metadata-panel">
+    <!-- Resistor metadata (default) -->
+    <div id="resistor-meta">
+      <h3>Resistor Labels</h3>
+      <div style="margin-bottom:1rem;">
+        <label>Value:
+          <input type="text" id="res-value" placeholder="e.g. 220, 4.7K"
+                 oninput="captureApp.valueChanged(this.value)" style="width:120px; padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;">
+        </label>
+      </div>
+      <div id="band-dropdowns">
+        <div class="band-row">
+          <label>Band 1 (digit): <select class="band-select" data-band="0" onchange="captureApp.bandChanged()"></select></label>
+          <span class="band-swatch" data-band="0"></span>
+        </div>
+        <div class="band-row">
+          <label>Band 2 (digit): <select class="band-select" data-band="1" onchange="captureApp.bandChanged()"></select></label>
+          <span class="band-swatch" data-band="1"></span>
+        </div>
+        <div class="band-row">
+          <label>Band 3 (multiplier): <select class="band-select" data-band="2" onchange="captureApp.bandChanged()"></select></label>
+          <span class="band-swatch" data-band="2"></span>
+        </div>
+        <div class="band-row">
+          <label>Band 4 (tolerance): <select class="band-select" data-band="3" onchange="captureApp.bandChanged()"></select></label>
+          <span class="band-swatch" data-band="3"></span>
+        </div>
+      </div>
+      <div id="inference-result" style="margin-top:1rem; display:none;">
+        <h4 style="color:#888;">Inference Result
+          <button class="btn btn-secondary btn-sm" id="reverse-btn" onclick="captureApp.reverseInference()" style="display:none; margin-left:0.5rem;">Reverse</button>
+        </h4>
+        <p id="inferred-text" style="color:#ffaa00;"></p>
+        <div id="inference-warning" style="color:#ff4444; font-weight:bold; display:none;"></div>
+      </div>
+    </div>
+
+    <!-- LED metadata -->
+    <div id="led-meta" style="display:none;">
+      <h3>LED Labels</h3>
+      <label>Color:
+        <select id="led-color">
+          <option value="red">Red</option>
+          <option value="green">Green</option>
+          <option value="yellow">Yellow</option>
+          <option value="blue">Blue</option>
+          <option value="white">White</option>
+          <option value="orange">Orange</option>
+          <option value="infrared">Infrared</option>
+          <option value="uv">UV</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Capacitor metadata -->
+    <div id="capacitor-meta" style="display:none;">
+      <h3>Capacitor Labels</h3>
+      <label>Subtype:
+        <select id="cap-subtype">
+          <option value="electrolytic">Electrolytic</option>
+          <option value="ceramic">Ceramic</option>
+          <option value="film">Film</option>
+          <option value="tantalum">Tantalum</option>
+        </select>
+      </label>
+      <label style="display:block; margin-top:0.5rem;">Value:
+        <input type="text" id="cap-value" placeholder="e.g. 100uF, 0.1uF"
+               style="width:120px; padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;">
+      </label>
+    </div>
+
+    <!-- Diode metadata -->
+    <div id="diode-meta" style="display:none;">
+      <h3>Diode Labels</h3>
+      <label>Type:
+        <select id="diode-type">
+          <option value="signal">Signal (1N4148)</option>
+          <option value="rectifier">Rectifier (1N4001)</option>
+          <option value="zener">Zener</option>
+          <option value="schottky">Schottky</option>
+        </select>
+      </label>
+      <label style="display:block; margin-top:0.5rem;">Value:
+        <input type="text" id="diode-value" placeholder="e.g. 1N4148, 5.1V"
+               style="width:120px; padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;">
+      </label>
+    </div>
+
+    <!-- Other component metadata -->
+    <div id="other-meta" style="display:none;">
+      <h3>Component Labels</h3>
+      <label>Type name:
+        <input type="text" id="other-type" placeholder="e.g. transistor, crystal"
+               style="width:150px; padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;">
+      </label>
+      <label style="display:block; margin-top:0.5rem;">Notes:
+        <input type="text" id="other-notes" placeholder="any identifying info"
+               style="width:200px; padding:0.3rem; background:#1a1a2e; color:#e0e0e0; border:1px solid #444; border-radius:4px;">
+      </label>
+    </div>
+
+    <button class="btn btn-primary" id="add-batch-btn" onclick="captureApp.addToBatch()"
+            style="margin-top:1rem;" disabled>Add to batch</button>
+  </div>
+</div>
+
+<div style="font-size:0.75rem; color:#666; margin-top:0.5rem;">
+  Shortcuts: <kbd>Space</kbd> capture/recapture &middot; <kbd>Enter</kbd> add to batch &middot; <kbd>R</kbd> reverse bands
+</div>
+
+<!-- Batch panel -->
+<div class="panel" style="margin-top:1rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3>Batch <span id="batch-count">(0 images)</span></h3>
+    <div style="display:flex; gap:0.5rem;">
+      <button class="btn btn-primary" id="save-batch-btn" onclick="captureApp.saveBatch()" disabled>Save batch</button>
+      <button class="btn btn-secondary" onclick="captureApp.clearBatch()">Clear</button>
+    </div>
+  </div>
+  <div id="batch-items" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.75rem; max-height:200px; overflow-y:auto;">
+    <p id="batch-empty" style="color:#666;">No images captured yet</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  captureApp = new CaptureApp();
+});
+</script>
+{% endblock %}
