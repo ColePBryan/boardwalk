@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-bg: #0b0f1d;
+  --color-panel: #141a2c;
+  --color-panel-2: #1b2340;
+  --color-line: #27304f;
+  --color-ink: #e7eaf3;
+  --color-ink-dim: #8b93ad;
+  --color-accent: #00d4aa;
+  --color-warn: #ffb020;
+  --color-danger: #ff5252;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --radius-card: 12px;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop-in { animation: pop-in 250ms ease-out; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(0 212 170 / 0.55); }
+  100% { box-shadow: 0 0 0 12px rgb(0 212 170 / 0); }
+}
+.animate-pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fade-up 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in, .animate-pulse-ring, .animate-fade-up { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
