@@ -1,0 +1,32 @@
+{
+  "version": "1.0",
+  "inputs": [
+    { "type": "InferenceImage", "name": "image" }
+  ],
+  "steps": [
+    {
+      "type": "roboflow_core/roboflow_object_detection_model@v2",
+      "name": "bodies",
+      "image": "$inputs.image",
+      "model_id": "resistor-body/1",
+      "confidence": 0.30
+    },
+    {
+      "type": "roboflow_core/dynamic_crop@v1",
+      "name": "crops",
+      "image": "$inputs.image",
+      "predictions": "$steps.bodies.predictions"
+    },
+    {
+      "type": "roboflow_core/roboflow_object_detection_model@v2",
+      "name": "bands",
+      "image": "$steps.crops.crops",
+      "model_id": "resistor-band-color-jdshk/6",
+      "confidence": 0.25
+    }
+  ],
+  "outputs": [
+    { "type": "JsonField", "name": "bodies", "selector": "$steps.bodies.predictions" },
+    { "type": "JsonField", "name": "bands", "selector": "$steps.bands.predictions", "coordinates_system": "own" }
+  ]
+}

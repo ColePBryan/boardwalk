@@ -188,7 +188,7 @@ def detect_and_infer(frame, hints=None):
     return body_dicts, band_preds
 
 
-def full_infer(frame, hints=None):
+def _full_infer_two_model(frame, hints=None):
     """Single-call: detect bodies + classify bands in parallel, return assembled results."""
     bodies, band_preds = detect_and_infer(frame, hints)
     results = []
@@ -208,6 +208,18 @@ def full_infer(frame, hints=None):
         value = decode_bands(colors)
         results.append({**body, "value": value, "bands": colors})
     return results
+
+
+def full_infer(frame, hints=None):
+    """Single-call inference. Uses the server-side Roboflow workflow when
+    THROUGHLINE_WORKFLOW=1, falling back to the parallel two-model path."""
+    if os.environ.get("THROUGHLINE_WORKFLOW") == "1":
+        try:
+            from server.workflow import workflow_full_infer
+            return workflow_full_infer(frame)
+        except Exception as exc:  # noqa: BLE001 - any failure falls back
+            print(f"workflow inference failed, falling back: {exc}")
+    return _full_infer_two_model(frame, hints)
 
 
 def extract_metadata(frame, bodies, hints=None):
