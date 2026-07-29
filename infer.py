@@ -99,7 +99,7 @@ def parse_predictions(payload):
     return out
 
 
-def infer(frame, model_id, confidence=0.30, overlap=0.50, timeout=60):
+def infer(frame, model_id, confidence=0.30, overlap=0.50, timeout=5):
     """Send frame to a hosted model. Returns a list of normalized predictions."""
     b64 = encode_jpeg(frame)
     try:
