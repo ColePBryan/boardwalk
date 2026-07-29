@@ -1,5 +1,4 @@
 # server/app.py
-import html
 import json
 import os
 from pathlib import Path
@@ -9,13 +8,11 @@ import numpy as np
 import yaml
 from fastapi import Body, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
 from server.api import router as api_router
 from server.capture import router as capture_router
-from server.recipes import list_boards, load_catalog, load_recipe
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from server.inference import decode_frame, detect_bodies, extract_metadata, full_infer
@@ -36,75 +33,12 @@ app.add_middleware(
 
 @app.exception_handler(Exception)
 async def generic_error(request: Request, exc: Exception):
-    return HTMLResponse(
-        f"<h2>Error</h2><p>{html.escape(str(exc))}</p><a href='/'>Back to boards</a>",
-        status_code=500,
-    )
+    return JSONResponse({"error": str(exc)}, status_code=500)
 
 
 app.include_router(capture_router)
 app.include_router(api_router)
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
-templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
-
-
-@app.get("/", response_class=HTMLResponse)
-async def recipe_list(request: Request):
-    return templates.TemplateResponse(request, "recipes.html", {
-        "boards": list_boards(),
-    })
-
-
-@app.get("/board/{slug}", response_class=HTMLResponse)
-async def board_view(request: Request, slug: str):
-    recipe = load_recipe(slug)
-    if recipe is None:
-        return HTMLResponse("Board not found", status_code=404)
-    catalog = load_catalog()
-    return templates.TemplateResponse(request, "collect.html", {
-        "recipe": recipe,
-        "catalog": catalog,
-        "slug": slug,
-        "step_index": 0,
-    })
-
-
-@app.get("/board/{slug}/place", response_class=HTMLResponse)
-async def place_view(request: Request, slug: str, step: int = 0):
-    recipe = load_recipe(slug)
-    if recipe is None:
-        return HTMLResponse("Board not found", status_code=404)
-    catalog = load_catalog()
-    return templates.TemplateResponse(request, "place.html", {
-        "recipe": recipe,
-        "catalog": catalog,
-        "slug": slug,
-        "step_index": step,
-        "is_last_step": step >= len(recipe["steps"]) - 1,
-    })
-
-
-@app.get("/board/{slug}/collect", response_class=HTMLResponse)
-async def collect_next(request: Request, slug: str, step: int = 0):
-    recipe = load_recipe(slug)
-    if recipe is None:
-        return HTMLResponse("Board not found", status_code=404)
-    if step >= len(recipe["steps"]):
-        return templates.TemplateResponse(request, "done.html", {
-            "recipe": recipe,
-        })
-    catalog = load_catalog()
-    return templates.TemplateResponse(request, "collect.html", {
-        "recipe": recipe,
-        "catalog": catalog,
-        "slug": slug,
-        "step_index": step,
-    })
-
-
-@app.get("/capture", response_class=HTMLResponse)
-async def capture_view(request: Request):
-    return templates.TemplateResponse(request, "capture.html", {})
 
 
 @app.post("/infer/detect")
@@ -162,3 +96,18 @@ async def ws_infer(ws: WebSocket):
             await ws.send_json({"parts": parts})
     except WebSocketDisconnect:
         pass
+
+
+WEB_DIST = ROOT / "web" / "dist"
+
+if not WEB_DIST.exists():
+    raise RuntimeError(
+        "web/dist not found - build the frontend first: npm --prefix web run build"
+    )
+
+app.mount("/assets", StaticFiles(directory=str(WEB_DIST / "assets")), name="spa-assets")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def spa(full_path: str):
+    return FileResponse(WEB_DIST / "index.html")

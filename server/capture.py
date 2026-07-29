@@ -13,7 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from fastapi import APIRouter, Body
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse
 
 from server.inference import (
     BAND_CONFIDENCE,
@@ -190,37 +190,6 @@ async def save_batch(items: list = Body(..., embed=True)):
         })
 
     return {"saved": saved, "count": len(saved)}
-
-
-@router.get("/stats-view", response_class=HTMLResponse)
-async def stats_view():
-    data = await dataset_stats()
-    rows = ""
-    for comp_type, meta_counts in data["types"].items():
-        for meta, count in meta_counts.items():
-            rows += f"<tr><td>{comp_type}</td><td>{meta}</td><td>{count}</td></tr>"
-    if not rows:
-        rows = '<tr><td colspan="3" style="color:#666;">No images yet</td></tr>'
-    return f"""
-    <title>Dataset Stats</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <div id="app">
-      <header><h1><a href="/">ThroughLine</a></h1>
-        <nav style="display:flex;gap:1rem;margin-bottom:0.5rem;">
-          <a href="/" style="color:#888;">Boards</a>
-          <a href="/capture" style="color:#888;">Capture</a>
-        </nav>
-      </header>
-      <h2>Dataset Statistics</h2>
-      <p>Total images: {data["total"]}</p>
-      <table style="width:100%;margin-top:1rem;border-collapse:collapse;">
-        <tr style="border-bottom:1px solid #444;"><th style="text-align:left;padding:0.5rem;">Type</th>
-            <th style="text-align:left;padding:0.5rem;">Label</th>
-            <th style="text-align:left;padding:0.5rem;">Count</th></tr>
-        {rows}
-      </table>
-      <p style="margin-top:1rem;"><a href="/capture" style="color:#00d4aa;">Back to Capture</a></p>
-    </div>"""
 
 
 @router.get("/stats")

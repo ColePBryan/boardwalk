@@ -19,6 +19,12 @@ never commit it.
 Note the dependency is `opencv-python`, not `opencv-python-headless`:
 `roi.py --pick` calls `cv2.selectROI`, which needs a GUI build.
 
+The UI is a React SPA under `web/`, managed separately with npm:
+
+```sh
+npm --prefix web install
+```
+
 ## Inference backend
 
 Roboflow hosted inference is capped out on this workspace, so inference runs on
@@ -37,6 +43,30 @@ To use Roboflow hosted instead, set `INFERENCE_URL=https://serverless.roboflow.c
 Nothing else changes.
 
 ## Use
+
+**Development** — run the API and the Vite dev server side by side, with hot
+reload on both:
+
+```sh
+uv run serve.py --reload      # FastAPI on :8000
+npm --prefix web run dev      # Vite dev server on :5173, proxies API calls
+```
+
+Open <http://localhost:5173> during development.
+
+**Production** — build the SPA once, then FastAPI serves it directly (no Vite
+process needed):
+
+```sh
+npm --prefix web run build    # writes web/dist/
+uv run serve.py               # serves the SPA and the API on :8000
+```
+
+Open <http://localhost:8000>. `uv run serve.py` raises a clear error if
+`web/dist` hasn't been built yet.
+
+Standalone capture/detection scripts, still useful for tuning the model
+outside the app:
 
 ```sh
 uv run capture.py            # grab a frame -> out/frame.png
@@ -72,11 +102,15 @@ and labeling frames from this camera to train a purpose-built model.
 ## Tests
 
 ```sh
-uv run pytest
+uv run pytest             # backend: API, inference, catalog, ROI/pipeline
+npm --prefix web test     # frontend: components and pages
 ```
 
-Covers ROI crop math, prediction parsing and box-corner conversion. The RTSP and
-inference paths are deliberately not mocked; they are verified by running them.
+The backend suite covers ROI crop math, prediction parsing, box-corner
+conversion, and the FastAPI routes (including that the SPA is served at `/`
+and on client-side routes, and that `/api/*` is never shadowed by it). The
+RTSP and inference paths are deliberately not mocked; they are verified by
+running them.
 
 ## Design
 

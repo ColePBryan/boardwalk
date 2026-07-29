@@ -30,3 +30,20 @@ def test_board_detail():
 def test_board_detail_404():
     r = client.get("/api/boards/no-such-board")
     assert r.status_code == 404
+
+
+def test_spa_served_at_root():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+
+
+def test_spa_served_for_client_routes():
+    r = client.get("/board/practice-a/collect/0")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+
+
+def test_api_not_shadowed_by_spa():
+    r = client.get("/api/boards")
+    assert r.headers["content-type"].startswith("application/json")
