@@ -10,11 +10,14 @@ steps:
         type: resistor
         value: "220"
         placement: "Top left position, vertical orientation"
+        location: { x: 25, y: 25 }
       - id: R2
         type: resistor
         value: "1K"
         placement: "Top right position, vertical orientation"
+        location: { x: 75, y: 25 }
       - id: R3
         type: resistor
         value: "4.7K"
         placement: "Bottom left position, horizontal orientation"
+        location: { x: 25, y: 75 }
