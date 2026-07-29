@@ -1,0 +1,32 @@
+name: "Full Bridge Rectifier"
+board_image: "boards/bridge-rectifier.svg"
+description: "Bridge rectifier with LEDs on a half-size breadboard"
+
+steps:
+  - name: "Bridge LEDs"
+    description: >
+      Place 4 LEDs in a diamond bridge configuration.
+      All LED anodes (long leg) point downward, cathodes (flat side / short leg) point upward.
+      After placing LEDs, add two jumper wires across the center channel:
+      E10→F10 (DC+) and E16→F16 (DC−).
+    parts:
+      - id: D1
+        type: led
+        value: "red"
+        placement: "Left side: anode (long leg) → E13, cathode (flat) → E10. Current flows up to DC+"
+        location: { x: 30, y: 39 }
+      - id: D2
+        type: led
+        value: "red"
+        placement: "Right side: anode (long leg) → F13, cathode (flat) → F10. Current flows up to DC+"
+        location: { x: 70, y: 39 }
+      - id: D3
+        type: led
+        value: "red"
+        placement: "Left side: anode (long leg) → D16, cathode (flat) → D13. Current flows up to AC1"
+        location: { x: 30, y: 49 }
+      - id: D4
+        type: led
+        value: "red"
+        placement: "Right side: anode (long leg) → G16, cathode (flat) → G13. Current flows up to AC2"
+        location: { x: 70, y: 49 }

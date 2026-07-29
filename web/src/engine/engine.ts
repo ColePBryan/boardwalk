@@ -96,6 +96,22 @@ export class InferenceEngine {
     this.emitChecklist()
   }
 
+  manualCheck(partId: string): void {
+    const entry = this.checklist[partId]
+    if (!entry || entry.status === 'matched') return
+    const part = this.parts.find(p => p.id === partId)
+    this.checklist = {
+      ...this.checklist,
+      [partId]: {
+        status: 'matched',
+        trackId: null,
+        value: part?.value ?? null,
+        bands: [],
+      },
+    }
+    this.emitChecklist()
+  }
+
   private emitChecklist(): void {
     this.events.onChecklist(this.checklist, allMatched(this.checklist))
   }

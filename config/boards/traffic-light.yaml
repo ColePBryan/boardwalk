@@ -1,0 +1,67 @@
+name: "Traffic Light"
+board_image: "boards/traffic-light.svg"
+description: "Red, yellow, green LEDs with matching buttons and resistors on a 30×J breadboard"
+
+steps:
+  - name: "Red Circuit"
+    description: >
+      Red button across the center gap at rows 1-4.
+      2K ohm resistor from B11 to A19. Red LED across the gap at row 19.
+    parts:
+      - id: SW1
+        type: button
+        value: "red"
+        placement: "Push button across the center gap — pins into D1, D3, H1, H3"
+        location: { x: 53, y: 13 }
+      - id: R1
+        type: resistor
+        value: "2K"
+        placement: "One leg in B11, other leg in A19 — bands: red, black, red, gold"
+        location: { x: 28, y: 49 }
+      - id: LED1
+        type: led
+        value: "red"
+        placement: "Long leg (+) into E19, short leg (flat side) into F19"
+        location: { x: 50, y: 61 }
+
+  - name: "Yellow Circuit"
+    description: >
+      Yellow button across the center gap at rows 6-10.
+      1K ohm resistor from C17 to B24. Yellow LED across the gap at row 24.
+    parts:
+      - id: SW2
+        type: button
+        value: "yellow"
+        placement: "Push button across the center gap — pins into D7, D9, H7, H9"
+        location: { x: 53, y: 30 }
+      - id: R2
+        type: resistor
+        value: "1K"
+        placement: "One leg in C17, other leg in B24 — bands: brown, black, red, gold"
+        location: { x: 33, y: 65 }
+      - id: LED2
+        type: led
+        value: "yellow"
+        placement: "Long leg (+) into E24, short leg (flat side) into F24"
+        location: { x: 50, y: 75 }
+
+  - name: "Green Circuit"
+    description: >
+      Green button across the center gap at rows 12-16.
+      4.7K ohm resistor from A23 to A30. Green LED across the gap at row 30.
+    parts:
+      - id: SW3
+        type: button
+        value: "green"
+        placement: "Push button across the center gap — pins into D13, D15, H13, H15"
+        location: { x: 53, y: 46 }
+      - id: R3
+        type: resistor
+        value: "4.7K"
+        placement: "One leg in A23, other leg in A30 — bands: yellow, violet, red, gold"
+        location: { x: 25, y: 82 }
+      - id: LED3
+        type: led
+        value: "green"
+        placement: "Long leg (+) into E30, short leg (flat side) into F30"
+        location: { x: 50, y: 92 }

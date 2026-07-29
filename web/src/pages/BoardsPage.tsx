@@ -16,6 +16,7 @@ function resumePath(slug: string): { to: string; label: string } | null {
 export default function BoardsPage() {
   const [boards, setBoards] = useState<BoardSummary[] | null>(null)
   const [error, setError] = useState('')
+  const [, bump] = useState(0)
 
   useEffect(() => {
     fetchBoards().then(setBoards).catch(e => setError(String(e)))
@@ -23,6 +24,13 @@ export default function BoardsPage() {
 
   if (error) {
     return <p role="alert" className="text-danger">Could not load boards: {error}</p>
+  }
+
+  const resetBoard = (slug: string, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    sessionStore.clear(slug)
+    bump(n => n + 1)
   }
 
   return (
@@ -35,13 +43,24 @@ export default function BoardsPage() {
             ))
           : boards.map(board => {
               const resume = resumePath(board.slug)
+              const hasSession = !!sessionStore.load(board.slug)
               return (
                 <Link
                   key={board.slug}
                   to={resume ? resume.to : `/board/${board.slug}/collect/0`}
                   className="group rounded-card border border-line bg-panel p-5 transition-colors hover:border-accent focus-visible:border-accent"
                 >
-                  <h3 className="text-lg font-semibold text-accent">{board.name}</h3>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-lg font-semibold text-accent">{board.name}</h3>
+                    {hasSession && (
+                      <button
+                        onClick={e => resetBoard(board.slug, e)}
+                        className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-ink-dim transition-colors hover:border-danger hover:text-danger"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm text-ink-dim">{board.description}</p>
                   <p className="tabular mt-3 text-xs text-ink-dim">
                     {board.step_count} step{board.step_count === 1 ? '' : 's'} · {board.part_count} parts

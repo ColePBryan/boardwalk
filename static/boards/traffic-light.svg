@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 710" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif">
+  <defs>
+    <pattern id="holes" x="100" y="70" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle r="2.5" fill="#a09880" opacity="0.45"/>
+    </pattern>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="board-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ece4d0"/>
+      <stop offset="100%" stop-color="#e0d8c0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Breadboard body -->
+  <rect x="62" y="35" width="276" height="648" rx="8" fill="url(#board-grad)" stroke="#c0b8a0" stroke-width="1.5"/>
+
+  <!-- Center channel groove -->
+  <rect x="189" y="35" width="22" height="648" fill="#d0c8b0"/>
+  <line x1="189" y1="35" x2="189" y2="683" stroke="#b8b098" stroke-width="0.7"/>
+  <line x1="211" y1="35" x2="211" y2="683" stroke="#b8b098" stroke-width="0.7"/>
+
+  <!-- Hole grid -->
+  <rect x="94" y="64" width="92" height="594" fill="url(#holes)"/>
+  <rect x="214" y="64" width="92" height="594" fill="url(#holes)"/>
+
+  <!-- Column labels -->
+  <g font-size="9" fill="#777" font-weight="600" text-anchor="middle">
+    <text x="100" y="54">A</text><text x="120" y="54">B</text>
+    <text x="140" y="54">C</text><text x="160" y="54">D</text>
+    <text x="180" y="54">E</text><text x="220" y="54">F</text>
+    <text x="240" y="54">G</text><text x="260" y="54">H</text>
+    <text x="280" y="54">I</text><text x="300" y="54">J</text>
+  </g>
+
+  <!-- Row labels -->
+  <g font-size="7.5" fill="#999" text-anchor="end" dominant-baseline="central">
+    <text x="84" y="70">1</text><text x="84" y="90">2</text>
+    <text x="84" y="110">3</text><text x="84" y="130">4</text>
+    <text x="84" y="150">5</text><text x="84" y="170">6</text>
+    <text x="84" y="190">7</text><text x="84" y="210">8</text>
+    <text x="84" y="230">9</text><text x="84" y="250">10</text>
+    <text x="84" y="270">11</text><text x="84" y="290">12</text>
+    <text x="84" y="310">13</text><text x="84" y="330">14</text>
+    <text x="84" y="350">15</text><text x="84" y="370">16</text>
+    <text x="84" y="390">17</text><text x="84" y="410">18</text>
+    <text x="84" y="430">19</text><text x="84" y="450">20</text>
+    <text x="84" y="470">21</text><text x="84" y="490">22</text>
+    <text x="84" y="510">23</text><text x="84" y="530">24</text>
+    <text x="84" y="530">25</text><text x="84" y="570">26</text>
+    <text x="84" y="590">27</text><text x="84" y="610">28</text>
+    <text x="84" y="630">29</text><text x="84" y="650">30</text>
+  </g>
+
+  <!-- Right-side row labels -->
+  <g font-size="7.5" fill="#999" text-anchor="start" dominant-baseline="central">
+    <text x="316" y="70">1</text><text x="316" y="90">2</text>
+    <text x="316" y="110">3</text><text x="316" y="130">4</text>
+    <text x="316" y="150">5</text><text x="316" y="170">6</text>
+    <text x="316" y="190">7</text><text x="316" y="210">8</text>
+    <text x="316" y="230">9</text><text x="316" y="250">10</text>
+    <text x="316" y="270">11</text><text x="316" y="290">12</text>
+    <text x="316" y="310">13</text><text x="316" y="330">14</text>
+    <text x="316" y="350">15</text><text x="316" y="370">16</text>
+    <text x="316" y="390">17</text><text x="316" y="410">18</text>
+    <text x="316" y="430">19</text><text x="316" y="450">20</text>
+    <text x="316" y="470">21</text><text x="316" y="490">22</text>
+    <text x="316" y="510">23</text><text x="316" y="530">24</text>
+    <text x="316" y="530">25</text><text x="316" y="570">26</text>
+    <text x="316" y="590">27</text><text x="316" y="610">28</text>
+    <text x="316" y="630">29</text><text x="316" y="650">30</text>
+  </g>
+
+  <!-- ═══════════ RED CIRCUIT ═══════════ -->
+
+  <!-- Red button body (rows 1-4, D to H, straddling channel) -->
+  <rect x="153" y="63" width="114" height="54" rx="4" fill="#d32f2f" opacity="0.85" stroke="#b71c1c" stroke-width="1"/>
+  <circle cx="210" cy="90" r="11" fill="#b71c1c" stroke="#ef5350" stroke-width="1.2"/>
+  <circle cx="210" cy="90" r="5" fill="#c62828"/>
+  <!-- Red button pin highlights -->
+  <circle cx="160" cy="70" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="160" cy="110" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="70" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="110" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="80" font-size="8" fill="#d32f2f" font-weight="700">SW1</text>
+  <text x="350" y="92" font-size="7" fill="#d32f2f" opacity="0.7">RED</text>
+
+  <!-- 2K Resistor: B11 → A19 -->
+  <!-- Lead wires -->
+  <line x1="120" y1="270" x2="115" y2="310" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="105" y1="390" x2="100" y2="430" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Resistor body -->
+  <rect x="103" y="310" width="14" height="80" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
+  <!-- Bands: red, black, red, gold -->
+  <rect x="103" y="322" width="14" height="5" rx="1" fill="#ff0000"/>
+  <rect x="103" y="335" width="14" height="5" rx="1" fill="#1a1a1a"/>
+  <rect x="103" y="348" width="14" height="5" rx="1" fill="#ff0000"/>
+  <rect x="103" y="367" width="14" height="5" rx="1" fill="#daa520"/>
+  <!-- Pin highlights -->
+  <circle cx="120" cy="270" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="100" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="50" y="348" font-size="8" fill="#d32f2f" font-weight="700" text-anchor="end">R1</text>
+  <text x="50" y="360" font-size="7" fill="#d32f2f" opacity="0.7" text-anchor="end">2K</text>
+
+  <!-- Red LED: E19 → F19 -->
+  <line x1="180" y1="430" x2="193" y2="430" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="207" y1="430" x2="220" y2="430" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="200" cy="430" r="8" fill="#ff1744" opacity="0.75" stroke="#d50000" stroke-width="1.2" filter="url(#glow)"/>
+  <circle cx="198" cy="428" r="2.5" fill="#fff" opacity="0.35"/>
+  <!-- Flat cathode side -->
+  <line x1="207" y1="423" x2="207" y2="437" stroke="#d50000" stroke-width="1.5"/>
+  <!-- Pin highlights -->
+  <circle cx="180" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="220" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="428" font-size="8" fill="#d32f2f" font-weight="700">LED1</text>
+  <text x="350" y="440" font-size="7" fill="#d32f2f" opacity="0.7">RED</text>
+
+  <!-- ═══════════ YELLOW CIRCUIT ═══════════ -->
+
+  <!-- Yellow button body (rows 6-10, D to H) -->
+  <rect x="153" y="183" width="114" height="54" rx="4" fill="#f9a825" opacity="0.85" stroke="#f57f17" stroke-width="1"/>
+  <circle cx="210" cy="210" r="11" fill="#f57f17" stroke="#ffca28" stroke-width="1.2"/>
+  <circle cx="210" cy="210" r="5" fill="#e65100"/>
+  <!-- Yellow button pin highlights -->
+  <circle cx="160" cy="190" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="160" cy="230" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="190" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="230" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="200" font-size="8" fill="#f57f17" font-weight="700">SW2</text>
+  <text x="350" y="212" font-size="7" fill="#f57f17" opacity="0.7">YLW</text>
+
+  <!-- 1K Resistor: C17 → B24 -->
+  <!-- Lead wires -->
+  <line x1="140" y1="390" x2="135" y2="425" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="125" y1="495" x2="120" y2="530" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Resistor body -->
+  <rect x="123" y="425" width="14" height="70" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
+  <!-- Bands: brown, black, red, gold -->
+  <rect x="123" y="435" width="14" height="5" rx="1" fill="#8b4513"/>
+  <rect x="123" y="447" width="14" height="5" rx="1" fill="#1a1a1a"/>
+  <rect x="123" y="459" width="14" height="5" rx="1" fill="#ff0000"/>
+  <rect x="123" y="476" width="14" height="5" rx="1" fill="#daa520"/>
+  <!-- Pin highlights -->
+  <circle cx="140" cy="390" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="120" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="50" y="458" font-size="8" fill="#f57f17" font-weight="700" text-anchor="end">R2</text>
+  <text x="50" y="470" font-size="7" fill="#f57f17" opacity="0.7" text-anchor="end">1K</text>
+
+  <!-- Yellow LED: E25 → F25 -->
+  <line x1="180" y1="550" x2="193" y2="550" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="207" y1="550" x2="220" y2="550" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="200" cy="530" r="8" fill="#ffea00" opacity="0.75" stroke="#f9a825" stroke-width="1.2" filter="url(#glow)"/>
+  <circle cx="198" cy="548" r="2.5" fill="#fff" opacity="0.35"/>
+  <line x1="207" y1="543" x2="207" y2="557" stroke="#f9a825" stroke-width="1.5"/>
+  <!-- Pin highlights -->
+  <circle cx="180" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="220" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="528" font-size="8" fill="#f57f17" font-weight="700">LED2</text>
+  <text x="350" y="540" font-size="7" fill="#f57f17" opacity="0.7">YLW</text>
+
+  <!-- ═══════════ GREEN CIRCUIT ═══════════ -->
+
+  <!-- Green button body (rows 12-16, D to H) -->
+  <rect x="153" y="303" width="114" height="54" rx="4" fill="#43a047" opacity="0.85" stroke="#2e7d32" stroke-width="1"/>
+  <circle cx="210" cy="330" r="11" fill="#2e7d32" stroke="#66bb6a" stroke-width="1.2"/>
+  <circle cx="210" cy="330" r="5" fill="#1b5e20"/>
+  <!-- Green button pin highlights -->
+  <circle cx="160" cy="310" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="160" cy="350" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="310" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="260" cy="350" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="320" font-size="8" fill="#43a047" font-weight="700">SW3</text>
+  <text x="350" y="332" font-size="7" fill="#43a047" opacity="0.7">GRN</text>
+
+  <!-- 4.7K Resistor: A23 → A30 -->
+  <!-- Lead wires -->
+  <line x1="100" y1="510" x2="100" y2="545" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="100" y1="615" x2="100" y2="650" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Resistor body -->
+  <rect x="93" y="545" width="14" height="70" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
+  <!-- Bands: yellow, violet, red, gold -->
+  <rect x="93" y="555" width="14" height="5" rx="1" fill="#ffd700"/>
+  <rect x="93" y="567" width="14" height="5" rx="1" fill="#7b2fbe"/>
+  <rect x="93" y="579" width="14" height="5" rx="1" fill="#ff0000"/>
+  <rect x="93" y="596" width="14" height="5" rx="1" fill="#daa520"/>
+  <!-- Pin highlights -->
+  <circle cx="100" cy="510" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="100" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="50" y="578" font-size="8" fill="#43a047" font-weight="700" text-anchor="end">R3</text>
+  <text x="50" y="590" font-size="7" fill="#43a047" opacity="0.7" text-anchor="end">4.7K</text>
+
+  <!-- Green LED: E30 → F30 -->
+  <line x1="180" y1="650" x2="193" y2="650" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="207" y1="650" x2="220" y2="650" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="200" cy="650" r="8" fill="#00e676" opacity="0.75" stroke="#00c853" stroke-width="1.2" filter="url(#glow)"/>
+  <circle cx="198" cy="648" r="2.5" fill="#fff" opacity="0.35"/>
+  <line x1="207" y1="643" x2="207" y2="657" stroke="#00c853" stroke-width="1.5"/>
+  <!-- Pin highlights -->
+  <circle cx="180" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <circle cx="220" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
+  <!-- Label -->
+  <text x="350" y="648" font-size="8" fill="#43a047" font-weight="700">LED3</text>
+  <text x="350" y="660" font-size="7" fill="#43a047" opacity="0.7">GRN</text>
+
+  <!-- ═══════════ CIRCUIT GROUP LABELS ═══════════ -->
+  <g font-size="10" font-weight="800" letter-spacing="0.05em">
+    <text x="20" y="90" fill="#d32f2f" transform="rotate(-90, 20, 90)" text-anchor="end" opacity="0.25">RED</text>
+    <text x="20" y="210" fill="#f57f17" transform="rotate(-90, 20, 210)" text-anchor="end" opacity="0.25">YELLOW</text>
+    <text x="20" y="330" fill="#43a047" transform="rotate(-90, 20, 330)" text-anchor="end" opacity="0.25">GREEN</text>
+  </g>
+
+  <!-- Board title -->
+  <text x="200" y="698" text-anchor="middle" font-size="9" fill="#888" font-weight="600" letter-spacing="0.08em">TRAFFIC LIGHT — 30×J BREADBOARD</text>
+</svg>

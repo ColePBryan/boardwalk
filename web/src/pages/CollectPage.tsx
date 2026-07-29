@@ -116,6 +116,7 @@ export default function CollectPage() {
                 part={part}
                 entry={checklist[part.id]}
                 expected={expectedBands(part)}
+                onManualCheck={() => engineRef.current?.manualCheck(part.id)}
                 onRemove={() => engineRef.current?.uncheck(part.id)}
               />
             ))}
@@ -144,11 +145,13 @@ function ChecklistRow({
   part,
   entry,
   expected,
+  onManualCheck,
   onRemove,
 }: {
   part: Part
   entry: ChecklistEntry | undefined
   expected: string[]
+  onManualCheck: () => void
   onRemove: () => void
 }) {
   const matched = entry?.status === 'matched'
@@ -158,14 +161,17 @@ function ChecklistRow({
         matched ? 'border-accent/50 bg-accent/10' : 'border-line bg-panel-2'
       }`}
     >
-      <span
-        aria-hidden
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-          matched ? 'animate-pop-in bg-accent text-bg' : 'border-2 border-line text-transparent'
+      <button
+        onClick={matched ? onRemove : onManualCheck}
+        aria-label={matched ? `Uncheck ${part.id}` : `Mark ${part.id} as collected`}
+        className={`flex h-8 w-8 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+          matched
+            ? 'animate-pop-in bg-accent text-bg hover:bg-danger'
+            : 'border-2 border-line text-ink-dim hover:border-accent hover:text-accent'
         }`}
       >
         ✓
-      </span>
+      </button>
       <div className="min-w-0 flex-1">
         <span className="font-semibold">{part.id}</span>
         <span className="tabular ml-2 text-sm text-ink-dim">
@@ -203,14 +209,6 @@ function ChecklistRow({
         )}
       </div>
       <span className="sr-only">{matched ? `${part.id} verified` : `${part.id} waiting`}</span>
-      {matched && (
-        <button
-          onClick={onRemove}
-          className="min-h-11 rounded-lg border border-line px-3 text-sm text-ink-dim transition-colors hover:text-danger"
-        >
-          Remove
-        </button>
-      )}
     </li>
   )
 }

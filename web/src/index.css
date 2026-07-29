@@ -46,8 +46,39 @@ body {
 }
 .animate-fade-up { animation: fade-up 200ms ease-out; }
 
+@keyframes focus-ripple {
+  0% {
+    box-shadow:
+      0 0 0 0 rgb(0 212 170 / 0.5),
+      0 0 0 0 rgb(0 212 170 / 0.25),
+      0 0 0 0 rgb(0 212 170 / 0.1);
+  }
+  100% {
+    box-shadow:
+      0 0 0 14px rgb(0 212 170 / 0),
+      0 0 0 28px rgb(0 212 170 / 0),
+      0 0 0 42px rgb(0 212 170 / 0);
+  }
+}
+
+@keyframes focus-breathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 6px rgb(0 212 170 / 0.5));
+  }
+  50% {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 16px rgb(0 212 170 / 0.8));
+  }
+}
+
+.animate-focus-marker {
+  animation: focus-ripple 1.6s ease-out infinite, focus-breathe 2s ease-in-out infinite;
+  z-index: 10;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop-in, .animate-pulse-ring, .animate-fade-up { animation: none; }
+  .animate-pop-in, .animate-pulse-ring, .animate-fade-up, .animate-focus-marker { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
 

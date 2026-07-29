@@ -1,5 +1,5 @@
 resistor:
-  detect_model: "resistor-body/1"
+  detect_model: "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
   metadata_model: "resistor-band-color-jdshk/2"
   verify_by: value
   band_count: 4
@@ -77,7 +77,7 @@ resistor:
       bands: [brown, black, blue, gold]
 
 led:
-  detect_model: null
+  detect_model: "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
   metadata_model: null
   verify_by: color
   polarity: true

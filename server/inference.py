@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import infer
 
-BODY_MODEL = "resistor-body/1"
+BODY_MODEL = "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
 BAND_MODEL = "resistor-band-color-jdshk/6"
 BODY_CONFIDENCE = 0.30
 BAND_CONFIDENCE = 0.25

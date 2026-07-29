@@ -1,4 +1,4 @@
-# ThroughLine — Technical Journal
+# Solder SOP — Technical Journal
 
 A guided through-hole component assembly system: a browser UI walks a builder
 through a schematic, verifies each part under a USB digital microscope using
@@ -58,7 +58,7 @@ the original Jinja2/vanilla-JS stack.
    state machine navigates to the placement view for that step (board
    diagram, "place these parts" guidance, manual confirm-per-part).
 
-**RTSP camera option:** the original spike (`run.py`, predates the ThroughLine
+**RTSP camera option:** the original spike (`run.py`, predates the Solder SOP
 app) pulled frames from a stationary Reolink camera over RTSP via a `go2rtc`
 alias (`rtsp://192.168.1.233:8554/reolink_front`) rather than talking to the
 Reolink directly, so no camera credentials live in the repo. This was the
@@ -184,15 +184,17 @@ across many candidate architectures, each with a different native input
 size, so a single fixed resize doesn't apply) — this is what actually
 explains v4's missing resize and its accuracy sitting well below v2.
 
-**v5 (Nano) — final production choice at time of writing:** After the audit
-fixes (section 4) and removing auto-contrast, RF-DETR Nano was trained at
-384x384 (the *smallest* viable Nano resize — RF-DETR Nano's own default
-input is actually 640x640, the *largest* of the three sizes evaluated; Nano
-is a lighter architecture, not a smaller input). Landed at 94.8% mAP@50 /
-95.9% precision / 89.2% recall — lower than v2's headline numbers, but v2's
-numbers were partly propped up by training-data mislabels being present in
-both train and eval splits (see section 4). Benchmarked against Medium in
-section 5 and adopted for its latency/power/thermal advantage.
+**v5 (Nano) → v6 (Nano, deployed):** After the audit fixes (section 4)
+and removing auto-contrast, RF-DETR Nano was trained at 384x384 (the
+*smallest* viable Nano resize — RF-DETR Nano's own default input is
+actually 640x640, the *largest* of the three sizes evaluated; Nano is a
+lighter architecture, not a smaller input). v5 landed at 94.8% mAP@50 /
+95.9% precision / 89.2% recall — lower than v2's headline numbers, but
+v2's numbers were partly propped up by training-data mislabels being
+present in both train and eval splits (see section 4). v6 is the current
+deployed version (`resistor-band-color-jdshk/6`), used for band color
+classification. Benchmarked against Medium in section 5 and adopted for its
+latency/power/thermal advantage.
 
 **RF-DETR input sizes** (rounding rule: must be a multiple of the model's
 stride):
@@ -203,13 +205,26 @@ stride):
 | RF-DETR Base | 616x616 | multiple of 56 |
 | RF-DETR Medium | 576x576 | multiple of 56 |
 
-**In progress at end of this session:** user is separately training a
-YOLO26 Nano on the same dataset for comparison — motivated by published
-benchmarks showing YOLO26n at ~251 FPS on Orin Nano with TensorRT vs.
-RF-DETR Nano's ~45 FPS class-for-class (see section 8, item #8). This is a
-CNN-vs-transformer architecture bet: RF-DETR (DETR-family, transformer) is
-generally stronger on domain transfer/accuracy per training image, YOLO
-(CNN) is generally faster per FLOP on edge GPUs like the Orin Nano.
+**YOLO26 Nano — deployed as the body/component detection model:** The user
+trained a YOLO26 Nano model (`bryans-workspace-jdkwb/component-body-2-yolo26n-t1`)
+that detects resistors and color-specific LEDs (classes: `red led body`,
+`blue led body`, `yellow led body`, `white led body` — green LED class
+still needs training data). Buttons not yet supported. This replaced the
+original `resistor-body/1` RF-DETR model for body detection.
+Motivated by published benchmarks showing YOLO26n at ~251 FPS on Orin Nano
+with TensorRT vs. RF-DETR Nano's ~45 FPS class-for-class. The band color
+classification model remains RF-DETR (`resistor-band-color-jdshk/6`, v6) —
+it works well enough for resistor band reading and doesn't need the raw
+speed a body detector does (it runs on small crops, not full frames).
+
+**Two-model split — why different architectures for body vs. band:** The
+body model scans the full camera frame every inference tick to find
+components; speed here directly determines perceived responsiveness. The
+band model runs on small crops extracted from detected bodies; latency per
+crop matters less because there are typically 1–3 bodies per frame. YOLO26's
+CNN architecture wins on throughput (body detection), while RF-DETR's
+transformer architecture holds up fine on the simpler per-crop task (band
+classification).
 
 **Preprocessing is applied server-side, not client-side:** resize and 2x2
 tiling are both handled by the Roboflow inference server based on the
@@ -574,11 +589,11 @@ up complementary rather than one making the other redundant.
 separate detect cadences for body vs. band model (once a band reading
 stabilizes, stop re-running that track's band inference — up to 2x on band
 calls); frame differencing to skip inference on a static scene; INT8
-quantization (modest expected win for models already this small); switching
-to YOLO26 Nano (benchmarked at ~251 FPS on Orin Nano w/ TensorRT vs.
-RF-DETR's ~45 FPS — but requires a full retrain, and the user is
-independently evaluating this via a parallel YOLO26 Nano training run, see
-section 3); native (non-HTTP) inference via the Roboflow Python SDK or
+quantization (modest expected win for models already this small); YOLO26
+Nano for body detection is now deployed (see section 3) — the remaining
+deferred item here is switching the *band* model to YOLO as well, which is
+lower priority since the RF-DETR band model works well on small crops;
+native (non-HTTP) inference via the Roboflow Python SDK or
 DeepStream/GStreamer pipeline (biggest possible win, biggest architecture
 change).
 
@@ -705,7 +720,7 @@ camera app" — the real-time part isn't React's problem at all.
 executed:**
 
 The migration was run as a formal SDD process
-(`.superpowers/sdd/2026-07-28-throughline-ui-modernization/`) rather than as
+(`.superpowers/sdd/2026-07-28-solder-sop-ui-modernization/`) rather than as
 one long freeform session: a written implementation plan was broken into 14
 discrete tasks, each executed by a **fresh subagent with no memory of prior
 tasks**, followed by an independent task-review pass after every single
@@ -880,3 +895,116 @@ flag rather than replacing the existing two-model client-parallel pipeline:
   internet access, so any runtime dependency on an external host would be a
   latent failure mode that only shows up the day the shop's internet is
   down and someone still needs to assemble a board.
+
+---
+
+## 11. M2 — Microscope-Assisted Placement & Multi-Part Support
+
+M2's goal: instead of just verifying parts during collection, use the
+microscope camera *during placement* to identify which part the builder is
+holding and show them exactly where it goes on the board. This session also
+expanded the system from resistor-only to multi-component support (LEDs,
+buttons, resistors) and added a second real board recipe.
+
+### PlacePage camera scanning — the core M2 feature
+
+The placement page (`web/src/pages/PlacePage.tsx`) now integrates the same
+`InferenceEngine` used on the collection page. When a builder holds a part
+under the USB microscope during the placement phase:
+
+1. **Camera panel** at the top of the right column shows the live microscope
+   feed with a status indicator (green dot = WebSocket live, yellow = HTTP
+   fallback, red = camera error, grey = starting).
+2. **InferenceEngine runs detection** on each frame. When it matches a
+   detected component to a part in the current step's parts list (via the
+   same checklist-matching logic from collection), it fires an
+   `onChecklist` callback.
+3. **Auto-focus**: the matching part's marker on the board diagram
+   highlights with a `focus-marker` animation — three concentric expanding
+   rings (`focus-ripple`) plus a breathing scale/glow (`focus-breathe`).
+   A placement-hint tooltip appears below the marker with beginner-friendly
+   instructions (e.g. "Long leg (+) into E19, short leg (flat side) into
+   F19" for an LED).
+4. **Manual fallback**: builders can also tap any part in the parts list to
+   manually focus its board location, without needing camera detection.
+5. **Stale-closure guard**: the `onChecklist` callback captures `placed`
+   state via a `placedRef` ref that stays in sync through a dedicated
+   `useEffect`, avoiding a common React closure bug where the callback
+   would see a stale snapshot of which parts are already placed.
+
+### Step-based part visibility
+
+Parts from future steps are hidden entirely from the board diagram. Parts
+from prior (completed) steps render as ghost markers — smaller (h-9 w-9 vs.
+h-11 w-11), 50% opacity, muted colors, non-interactive. Current step parts
+are fully interactive with three visual states:
+
+- **Not placed + not focused**: pulsing ring animation (`animate-pulse-ring`),
+  warning-colored border
+- **Not placed + focused** (detected or tapped): focus-marker animation
+  with placement hint tooltip
+- **Placed**: solid accent checkmark with pop-in animation
+  (`animate-pop-in`)
+
+### Manual check-off — handling non-detectable parts
+
+Not every part type has a working CV model yet (buttons have no detection
+model). The "I placed it" button on each part in the parts list lets
+builders manually mark parts as placed. This coexists with camera-based
+detection: detectable parts (resistors, LEDs) can be auto-identified under
+the microscope, while non-detectable parts (buttons) fall back to manual
+confirmation. The system stores placement state in `sessionStore` per step,
+surviving page refreshes.
+
+### YOLO26 body model — multi-component detection
+
+The body detection model was upgraded from `resistor-body/1` (RF-DETR,
+resistor-only) to `bryans-workspace-jdkwb/component-body-2-yolo26n-t1`
+(YOLO26 Nano, detects resistors and LEDs). Updated in:
+
+- `server/inference.py` line 12: `BODY_MODEL` constant
+- `config/parts-catalog.yaml`: both `resistor.detect_model` and
+  `led.detect_model` now point to the same YOLO26 model
+
+**LED color comes from the body model's class labels** — the model outputs
+per-color classes like `red led body`, `blue led body`, `yellow led body`,
+`white led body` (green LED class still needs to be added to the training
+data). This means LED verification doesn't need a second metadata model at
+all — unlike resistors, which need the band-classification pass, LEDs are
+simple enough that a single detection model can identify both presence and
+color in one shot. The catalog reflects this: `led.metadata_model` is
+`null` and `led.verify_by` is `color`, matched directly from the body
+model's class label.
+
+The band color classification model remains unchanged at
+`resistor-band-color-jdshk/6` (RF-DETR Nano v6) — it only runs on
+detected resistor crops, not LEDs.
+
+### Traffic Light board recipe
+
+A new board (`config/boards/traffic-light.yaml`) with a hand-drawn SVG
+diagram (`static/boards/traffic-light.svg`): 3 colored LEDs, 3 tactile
+buttons, 3 resistors (2K/1K/4.7K) on a 30-row breadboard. Three steps
+(Red Circuit, Yellow Circuit, Green Circuit), each placing one button,
+one resistor, and one LED. Placement hints written for beginners — "long
+leg" / "short leg" / "flat side" instead of anode/cathode, with specific
+hole positions for each leg.
+
+### Beginner-friendly placement hints
+
+All placement text was rewritten to avoid jargon:
+- LEDs: "Long leg (+) into E19, short leg (flat side) into F19" instead of
+  "anode into E19, cathode into F19"
+- Resistors: band colors listed in the hint text ("bands: red, black, red,
+  gold") so the builder can visually verify they have the right resistor
+- Buttons: pin positions spelled out ("pins into D1, D3, H1, H3")
+
+### Milestone status
+
+| Milestone | Status | Summary |
+|---|---|---|
+| M1: Guided Collection + Manual Placement | Done | Recipe selection, live microscope detection, tracking, checklist, placement view, manual confirm |
+| M1.5: UI Modernization | Done | React 19 SPA, InferenceEngine, WebSocket inference, async rendering |
+| M2: Microscope-Assisted Placement | Done | PlacePage camera scanning, auto-focus on detected parts, placement hints, manual check-off |
+| M3: Overhead Camera Auto-Detection | Not started | Needs Reolink overhead camera + ArUco markers to auto-detect placement |
+| M4: Polish / AR / Three.js | Partially started | LED body detection done (YOLO26); 3D guides, AR overlay, CAD import pending |
