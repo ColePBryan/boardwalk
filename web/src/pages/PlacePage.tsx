@@ -26,6 +26,12 @@ export default function PlacePage() {
 
   if (!board) return <div className="h-96 animate-pulse rounded-card bg-panel" />
 
+  // Guard against stale/invalid step indices
+  if (stepIndex >= board.recipe.steps.length) {
+    navigate(`/board/${slug}/collect/0`, { replace: true })
+    return null
+  }
+
   const recipeStep = board.recipe.steps[stepIndex]
   const isLast = stepIndex >= board.recipe.steps.length - 1
   const allPlaced = recipeStep.parts.every(p => placed.has(p.id))

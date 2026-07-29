@@ -59,6 +59,12 @@ export default function CollectPage() {
 
   if (!board) return <div className="h-96 animate-pulse rounded-card bg-panel" />
 
+  // Guard against stale/invalid step indices
+  if (stepIndex >= board.recipe.steps.length) {
+    navigate(`/board/${slug}/collect/0`, { replace: true })
+    return null
+  }
+
   const recipeStep = board.recipe.steps[stepIndex]
   const badge = STATUS_COPY[status]
 

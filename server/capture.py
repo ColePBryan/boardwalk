@@ -140,6 +140,7 @@ async def save_batch(items: list = Body(..., embed=True)):
     saved = []
     for item in items:
         comp_type = item["type"]
+        comp_type = comp_type.replace("/", "_").replace("..", "_").replace(" ", "_")
         metadata_key = item.get("metadata", "unknown")
         safe_key = metadata_key.replace("/", "_").replace(" ", "_")
 
