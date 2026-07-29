@@ -96,7 +96,7 @@ export default function BatchPanel({
                   <button
                     onClick={() => onRemove(i)}
                     aria-label={`Remove item ${i + 1}`}
-                    className="rounded px-1.5 text-sm text-ink-dim hover:text-danger"
+                    className="rounded px-1.5 min-h-11 min-w-11 text-sm text-ink-dim hover:text-danger"
                   >
                     ×
                   </button>
