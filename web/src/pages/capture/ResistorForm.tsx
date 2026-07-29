@@ -108,7 +108,7 @@ export default function ResistorForm({
         <div className="rounded-lg border border-line bg-panel-2 p-3 text-sm">
           <div className="mb-1 flex items-center justify-between">
             <span className="font-semibold text-ink-dim">Inference</span>
-            <button onClick={onReverse} className="rounded border border-line px-2 py-1 text-xs text-ink-dim hover:text-ink">
+            <button onClick={onReverse} className="rounded border border-line px-2 py-1 min-h-11 text-xs text-ink-dim hover:text-ink">
               Reverse (R)
             </button>
           </div>
