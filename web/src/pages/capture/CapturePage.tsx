@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { decodeBands } from '../../lib/resistor'
+import BatchPanel from './BatchPanel'
 import CameraPanel, { type CameraPanelHandle } from './CameraPanel'
+import GenericForm, { buildMetadata } from './GenericForm'
 import ResistorForm from './ResistorForm'
 import { COLOR_MODES, type BatchItem, type InferenceResult } from './types'
 
@@ -16,16 +18,11 @@ export default function CapturePage() {
 
   const [resValue, setResValue] = useState('')
   const [resBands, setResBands] = useState<string[]>(['', '', '', ''])
-  // genericFields/setGenericFields and batch/setBatch are wired up by the
-  // generic component form and batch panel in Task 11; only the reads used
-  // below are needed for now.
   const [genericFields, setGenericFields] = useState<Record<string, string>>({})
-  void setGenericFields
 
   const [valueLookup, setValueLookup] = useState<Record<string, string[]>>({})
   const [savedCounts, setSavedCounts] = useState<Record<string, number>>({})
   const [batch, setBatch] = useState<BatchItem[]>([])
-  void setBatch
 
   const loadCounts = useCallback(async () => {
     try {
@@ -101,6 +98,50 @@ export default function CapturePage() {
     })
   }, [])
 
+  const addToBatch = useCallback(() => {
+    if (!frozenFrame) return
+    let item: BatchItem
+    if (compType === 'resistor') {
+      item = {
+        type: 'resistor',
+        frame: frozenFrame,
+        bands: resBands,
+        value: resValue.trim(),
+        metadata: resValue.trim() || 'unknown',
+        inferred_bands: inference?.inferred_colors ?? [],
+        ...(inference?.band_boxes ? { band_boxes: inference.band_boxes } : {}),
+      }
+    } else {
+      item = { ...buildMetadata(compType, genericFields), frame: frozenFrame }
+    }
+    setBatch(b => [...b, item])
+    recapture()
+  }, [frozenFrame, compType, resBands, resValue, inference, genericFields, recapture])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return
+      if (e.code === 'Space') {
+        e.preventDefault()
+        if (frozen) {
+          if (frozenFrame) addToBatch()
+          else recapture()
+        } else {
+          void capture()
+        }
+      } else if (e.code === 'Enter') {
+        e.preventDefault()
+        if (frozen && frozenFrame) addToBatch()
+      } else if (e.code === 'KeyR' && frozen && inference) {
+        e.preventDefault()
+        reverse()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [frozen, frozenFrame, inference, addToBatch, capture, recapture, reverse])
+
   const pendingCount = batch.filter(
     it => it.type === 'resistor' && it.value?.toUpperCase() === resValue.trim().toUpperCase(),
   ).length
@@ -148,9 +189,14 @@ export default function CapturePage() {
                 Capture (Space)
               </button>
             ) : (
-              <button onClick={recapture} className="min-h-11 rounded-lg border border-line px-6 font-semibold text-ink-dim hover:text-ink">
-                Recapture
-              </button>
+              <>
+                <button onClick={recapture} className="min-h-11 rounded-lg border border-line px-6 font-semibold text-ink-dim hover:text-ink">
+                  Recapture
+                </button>
+                <button onClick={addToBatch} className="min-h-11 rounded-lg bg-accent px-6 font-semibold text-bg">
+                  Add to batch (Enter)
+                </button>
+              </>
             )}
             {inferBusy && <span className="self-center text-sm text-warn">Running inference…</span>}
           </div>
@@ -172,14 +218,17 @@ export default function CapturePage() {
               onReverse={reverse}
             />
           ) : (
-            <p className="text-sm text-ink-dim">
-              {compType} form arrives with the batch panel (Task 11).
-            </p>
+            <GenericForm compType={compType} fields={genericFields} onChange={setGenericFields} />
           )}
         </div>
       </div>
-      {/* Batch panel added in Task 11; genericFields state consumed there too. */}
-      <span className="hidden">{JSON.stringify(genericFields) && null}</span>
+
+      <BatchPanel
+        batch={batch}
+        onRemove={i => setBatch(b => b.filter((_, j) => j !== i))}
+        onClear={() => setBatch([])}
+        onSaved={() => void loadCounts()}
+      />
     </section>
   )
 }
