@@ -18,7 +18,9 @@ export function drawOverlay(
     ctx.lineWidth = 3
     ctx.strokeRect(det.x1, det.y1, w, h)
 
-    const label = det.stableValue ?? 'reading…'
+    const rawLabel = det.stableValue ?? 'reading…'
+    const label = det.stableValue && (det.comp_type === 'led' || det.comp_type === 'button')
+      ? `${det.stableValue} ${det.comp_type}` : rawLabel
     ctx.font = 'bold 18px Inter Variable, system-ui, sans-serif'
     const textW = ctx.measureText(label).width
     const bands = det.stableBands ?? []

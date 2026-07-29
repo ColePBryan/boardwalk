@@ -156,7 +156,7 @@ export default function CapturePage() {
           aria-label="Component type"
           className="min-h-11 rounded-lg border border-line bg-panel-2 px-3"
         >
-          {['resistor', 'led', 'capacitor', 'diode', 'other'].map(t => (
+          {['resistor', 'led', 'button', 'capacitor', 'diode', 'other'].map(t => (
             <option key={t} value={t}>{t}</option>
           ))}
         </select>

@@ -1,223 +1,397 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 710" font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 720" font-family="'SF Mono', 'Cascadia Code', ui-monospace, monospace">
   <defs>
-    <pattern id="holes" x="100" y="70" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle r="2.5" fill="#a09880" opacity="0.45"/>
-    </pattern>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
+    <!-- Board gradient -->
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5eed8"/>
+      <stop offset="50%" stop-color="#ede4cc"/>
+      <stop offset="100%" stop-color="#e5dcc0"/>
+    </linearGradient>
+    <!-- Channel inset -->
+    <linearGradient id="channel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c8c0a8"/>
+      <stop offset="15%" stop-color="#d8d0b8"/>
+      <stop offset="85%" stop-color="#d8d0b8"/>
+      <stop offset="100%" stop-color="#c8c0a8"/>
+    </linearGradient>
+    <!-- Resistor body -->
+    <linearGradient id="res-body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c4a870"/>
+      <stop offset="30%" stop-color="#dcc498"/>
+      <stop offset="70%" stop-color="#dcc498"/>
+      <stop offset="100%" stop-color="#c0a468"/>
+    </linearGradient>
+    <!-- LED dome gradients -->
+    <radialGradient id="led-red" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="60%" stop-color="#ef1744"/>
+      <stop offset="100%" stop-color="#b71c1c"/>
+    </radialGradient>
+    <radialGradient id="led-yellow" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#fff176"/>
+      <stop offset="60%" stop-color="#ffd600"/>
+      <stop offset="100%" stop-color="#f9a825"/>
+    </radialGradient>
+    <radialGradient id="led-green" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#69f0ae"/>
+      <stop offset="60%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#00a152"/>
+    </radialGradient>
+    <!-- Button top gradients -->
+    <radialGradient id="btn-red" cx="0.4" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#ef5350"/>
+      <stop offset="100%" stop-color="#b71c1c"/>
+    </radialGradient>
+    <radialGradient id="btn-yellow" cx="0.4" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#ffca28"/>
+      <stop offset="100%" stop-color="#e65100"/>
+    </radialGradient>
+    <radialGradient id="btn-green" cx="0.4" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="#66bb6a"/>
+      <stop offset="100%" stop-color="#1b5e20"/>
+    </radialGradient>
+    <!-- Glow filter for LEDs -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <linearGradient id="board-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ece4d0"/>
-      <stop offset="100%" stop-color="#e0d8c0"/>
-    </linearGradient>
+    <!-- Subtle shadow for components -->
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0.5" dy="1" stdDeviation="1" flood-color="#00000030"/>
+    </filter>
+    <!-- Hole pattern -->
+    <circle id="hole" r="2.8" fill="#b0a888" stroke="#a09878" stroke-width="0.4"/>
   </defs>
 
-  <!-- Breadboard body -->
-  <rect x="62" y="35" width="276" height="648" rx="8" fill="url(#board-grad)" stroke="#c0b8a0" stroke-width="1.5"/>
+  <!-- ══════ BREADBOARD ══════ -->
 
-  <!-- Center channel groove -->
-  <rect x="189" y="35" width="22" height="648" fill="#d0c8b0"/>
-  <line x1="189" y1="35" x2="189" y2="683" stroke="#b8b098" stroke-width="0.7"/>
-  <line x1="211" y1="35" x2="211" y2="683" stroke="#b8b098" stroke-width="0.7"/>
+  <!-- Board body with rounded corners -->
+  <rect x="60" y="30" width="280" height="660" rx="10" fill="url(#board)" stroke="#c0b898" stroke-width="1.5"/>
+  <!-- Subtle board edge bevel -->
+  <rect x="61" y="31" width="278" height="658" rx="9" fill="none" stroke="#f8f4e8" stroke-width="0.5" opacity="0.5"/>
 
-  <!-- Hole grid -->
-  <rect x="94" y="64" width="92" height="594" fill="url(#holes)"/>
-  <rect x="214" y="64" width="92" height="594" fill="url(#holes)"/>
+  <!-- Center channel -->
+  <rect x="189" y="30" width="22" height="660" fill="url(#channel)" rx="1"/>
 
-  <!-- Column labels -->
-  <g font-size="9" fill="#777" font-weight="600" text-anchor="middle">
-    <text x="100" y="54">A</text><text x="120" y="54">B</text>
-    <text x="140" y="54">C</text><text x="160" y="54">D</text>
-    <text x="180" y="54">E</text><text x="220" y="54">F</text>
-    <text x="240" y="54">G</text><text x="260" y="54">H</text>
-    <text x="280" y="54">I</text><text x="300" y="54">J</text>
+  <!-- ══════ HOLE GRID ══════ -->
+  <!-- Left side: columns A-E, rows 1-30 -->
+  <g opacity="0.7">
+    <!-- Column A -->
+    <use href="#hole" x="100" y="70"/><use href="#hole" x="100" y="90"/><use href="#hole" x="100" y="110"/>
+    <use href="#hole" x="100" y="130"/><use href="#hole" x="100" y="150"/><use href="#hole" x="100" y="170"/>
+    <use href="#hole" x="100" y="190"/><use href="#hole" x="100" y="210"/><use href="#hole" x="100" y="230"/>
+    <use href="#hole" x="100" y="250"/><use href="#hole" x="100" y="270"/><use href="#hole" x="100" y="290"/>
+    <use href="#hole" x="100" y="310"/><use href="#hole" x="100" y="330"/><use href="#hole" x="100" y="350"/>
+    <use href="#hole" x="100" y="370"/><use href="#hole" x="100" y="390"/><use href="#hole" x="100" y="410"/>
+    <use href="#hole" x="100" y="430"/><use href="#hole" x="100" y="450"/><use href="#hole" x="100" y="470"/>
+    <use href="#hole" x="100" y="490"/><use href="#hole" x="100" y="510"/><use href="#hole" x="100" y="530"/>
+    <use href="#hole" x="100" y="550"/><use href="#hole" x="100" y="570"/><use href="#hole" x="100" y="590"/>
+    <use href="#hole" x="100" y="610"/><use href="#hole" x="100" y="630"/><use href="#hole" x="100" y="650"/>
+    <!-- Column B -->
+    <use href="#hole" x="120" y="70"/><use href="#hole" x="120" y="90"/><use href="#hole" x="120" y="110"/>
+    <use href="#hole" x="120" y="130"/><use href="#hole" x="120" y="150"/><use href="#hole" x="120" y="170"/>
+    <use href="#hole" x="120" y="190"/><use href="#hole" x="120" y="210"/><use href="#hole" x="120" y="230"/>
+    <use href="#hole" x="120" y="250"/><use href="#hole" x="120" y="270"/><use href="#hole" x="120" y="290"/>
+    <use href="#hole" x="120" y="310"/><use href="#hole" x="120" y="330"/><use href="#hole" x="120" y="350"/>
+    <use href="#hole" x="120" y="370"/><use href="#hole" x="120" y="390"/><use href="#hole" x="120" y="410"/>
+    <use href="#hole" x="120" y="430"/><use href="#hole" x="120" y="450"/><use href="#hole" x="120" y="470"/>
+    <use href="#hole" x="120" y="490"/><use href="#hole" x="120" y="510"/><use href="#hole" x="120" y="530"/>
+    <use href="#hole" x="120" y="550"/><use href="#hole" x="120" y="570"/><use href="#hole" x="120" y="590"/>
+    <use href="#hole" x="120" y="610"/><use href="#hole" x="120" y="630"/><use href="#hole" x="120" y="650"/>
+    <!-- Column C -->
+    <use href="#hole" x="140" y="70"/><use href="#hole" x="140" y="90"/><use href="#hole" x="140" y="110"/>
+    <use href="#hole" x="140" y="130"/><use href="#hole" x="140" y="150"/><use href="#hole" x="140" y="170"/>
+    <use href="#hole" x="140" y="190"/><use href="#hole" x="140" y="210"/><use href="#hole" x="140" y="230"/>
+    <use href="#hole" x="140" y="250"/><use href="#hole" x="140" y="270"/><use href="#hole" x="140" y="290"/>
+    <use href="#hole" x="140" y="310"/><use href="#hole" x="140" y="330"/><use href="#hole" x="140" y="350"/>
+    <use href="#hole" x="140" y="370"/><use href="#hole" x="140" y="390"/><use href="#hole" x="140" y="410"/>
+    <use href="#hole" x="140" y="430"/><use href="#hole" x="140" y="450"/><use href="#hole" x="140" y="470"/>
+    <use href="#hole" x="140" y="490"/><use href="#hole" x="140" y="510"/><use href="#hole" x="140" y="530"/>
+    <use href="#hole" x="140" y="550"/><use href="#hole" x="140" y="570"/><use href="#hole" x="140" y="590"/>
+    <use href="#hole" x="140" y="610"/><use href="#hole" x="140" y="630"/><use href="#hole" x="140" y="650"/>
+    <!-- Column D -->
+    <use href="#hole" x="160" y="70"/><use href="#hole" x="160" y="90"/><use href="#hole" x="160" y="110"/>
+    <use href="#hole" x="160" y="130"/><use href="#hole" x="160" y="150"/><use href="#hole" x="160" y="170"/>
+    <use href="#hole" x="160" y="190"/><use href="#hole" x="160" y="210"/><use href="#hole" x="160" y="230"/>
+    <use href="#hole" x="160" y="250"/><use href="#hole" x="160" y="270"/><use href="#hole" x="160" y="290"/>
+    <use href="#hole" x="160" y="310"/><use href="#hole" x="160" y="330"/><use href="#hole" x="160" y="350"/>
+    <use href="#hole" x="160" y="370"/><use href="#hole" x="160" y="390"/><use href="#hole" x="160" y="410"/>
+    <use href="#hole" x="160" y="430"/><use href="#hole" x="160" y="450"/><use href="#hole" x="160" y="470"/>
+    <use href="#hole" x="160" y="490"/><use href="#hole" x="160" y="510"/><use href="#hole" x="160" y="530"/>
+    <use href="#hole" x="160" y="550"/><use href="#hole" x="160" y="570"/><use href="#hole" x="160" y="590"/>
+    <use href="#hole" x="160" y="610"/><use href="#hole" x="160" y="630"/><use href="#hole" x="160" y="650"/>
+    <!-- Column E -->
+    <use href="#hole" x="180" y="70"/><use href="#hole" x="180" y="90"/><use href="#hole" x="180" y="110"/>
+    <use href="#hole" x="180" y="130"/><use href="#hole" x="180" y="150"/><use href="#hole" x="180" y="170"/>
+    <use href="#hole" x="180" y="190"/><use href="#hole" x="180" y="210"/><use href="#hole" x="180" y="230"/>
+    <use href="#hole" x="180" y="250"/><use href="#hole" x="180" y="270"/><use href="#hole" x="180" y="290"/>
+    <use href="#hole" x="180" y="310"/><use href="#hole" x="180" y="330"/><use href="#hole" x="180" y="350"/>
+    <use href="#hole" x="180" y="370"/><use href="#hole" x="180" y="390"/><use href="#hole" x="180" y="410"/>
+    <use href="#hole" x="180" y="430"/><use href="#hole" x="180" y="450"/><use href="#hole" x="180" y="470"/>
+    <use href="#hole" x="180" y="490"/><use href="#hole" x="180" y="510"/><use href="#hole" x="180" y="530"/>
+    <use href="#hole" x="180" y="550"/><use href="#hole" x="180" y="570"/><use href="#hole" x="180" y="590"/>
+    <use href="#hole" x="180" y="610"/><use href="#hole" x="180" y="630"/><use href="#hole" x="180" y="650"/>
+    <!-- Column F -->
+    <use href="#hole" x="220" y="70"/><use href="#hole" x="220" y="90"/><use href="#hole" x="220" y="110"/>
+    <use href="#hole" x="220" y="130"/><use href="#hole" x="220" y="150"/><use href="#hole" x="220" y="170"/>
+    <use href="#hole" x="220" y="190"/><use href="#hole" x="220" y="210"/><use href="#hole" x="220" y="230"/>
+    <use href="#hole" x="220" y="250"/><use href="#hole" x="220" y="270"/><use href="#hole" x="220" y="290"/>
+    <use href="#hole" x="220" y="310"/><use href="#hole" x="220" y="330"/><use href="#hole" x="220" y="350"/>
+    <use href="#hole" x="220" y="370"/><use href="#hole" x="220" y="390"/><use href="#hole" x="220" y="410"/>
+    <use href="#hole" x="220" y="430"/><use href="#hole" x="220" y="450"/><use href="#hole" x="220" y="470"/>
+    <use href="#hole" x="220" y="490"/><use href="#hole" x="220" y="510"/><use href="#hole" x="220" y="530"/>
+    <use href="#hole" x="220" y="550"/><use href="#hole" x="220" y="570"/><use href="#hole" x="220" y="590"/>
+    <use href="#hole" x="220" y="610"/><use href="#hole" x="220" y="630"/><use href="#hole" x="220" y="650"/>
+    <!-- Column G -->
+    <use href="#hole" x="240" y="70"/><use href="#hole" x="240" y="90"/><use href="#hole" x="240" y="110"/>
+    <use href="#hole" x="240" y="130"/><use href="#hole" x="240" y="150"/><use href="#hole" x="240" y="170"/>
+    <use href="#hole" x="240" y="190"/><use href="#hole" x="240" y="210"/><use href="#hole" x="240" y="230"/>
+    <use href="#hole" x="240" y="250"/><use href="#hole" x="240" y="270"/><use href="#hole" x="240" y="290"/>
+    <use href="#hole" x="240" y="310"/><use href="#hole" x="240" y="330"/><use href="#hole" x="240" y="350"/>
+    <use href="#hole" x="240" y="370"/><use href="#hole" x="240" y="390"/><use href="#hole" x="240" y="410"/>
+    <use href="#hole" x="240" y="430"/><use href="#hole" x="240" y="450"/><use href="#hole" x="240" y="470"/>
+    <use href="#hole" x="240" y="490"/><use href="#hole" x="240" y="510"/><use href="#hole" x="240" y="530"/>
+    <use href="#hole" x="240" y="550"/><use href="#hole" x="240" y="570"/><use href="#hole" x="240" y="590"/>
+    <use href="#hole" x="240" y="610"/><use href="#hole" x="240" y="630"/><use href="#hole" x="240" y="650"/>
+    <!-- Column H -->
+    <use href="#hole" x="260" y="70"/><use href="#hole" x="260" y="90"/><use href="#hole" x="260" y="110"/>
+    <use href="#hole" x="260" y="130"/><use href="#hole" x="260" y="150"/><use href="#hole" x="260" y="170"/>
+    <use href="#hole" x="260" y="190"/><use href="#hole" x="260" y="210"/><use href="#hole" x="260" y="230"/>
+    <use href="#hole" x="260" y="250"/><use href="#hole" x="260" y="270"/><use href="#hole" x="260" y="290"/>
+    <use href="#hole" x="260" y="310"/><use href="#hole" x="260" y="330"/><use href="#hole" x="260" y="350"/>
+    <use href="#hole" x="260" y="370"/><use href="#hole" x="260" y="390"/><use href="#hole" x="260" y="410"/>
+    <use href="#hole" x="260" y="430"/><use href="#hole" x="260" y="450"/><use href="#hole" x="260" y="470"/>
+    <use href="#hole" x="260" y="490"/><use href="#hole" x="260" y="510"/><use href="#hole" x="260" y="530"/>
+    <use href="#hole" x="260" y="550"/><use href="#hole" x="260" y="570"/><use href="#hole" x="260" y="590"/>
+    <use href="#hole" x="260" y="610"/><use href="#hole" x="260" y="630"/><use href="#hole" x="260" y="650"/>
+    <!-- Column I -->
+    <use href="#hole" x="280" y="70"/><use href="#hole" x="280" y="90"/><use href="#hole" x="280" y="110"/>
+    <use href="#hole" x="280" y="130"/><use href="#hole" x="280" y="150"/><use href="#hole" x="280" y="170"/>
+    <use href="#hole" x="280" y="190"/><use href="#hole" x="280" y="210"/><use href="#hole" x="280" y="230"/>
+    <use href="#hole" x="280" y="250"/><use href="#hole" x="280" y="270"/><use href="#hole" x="280" y="290"/>
+    <use href="#hole" x="280" y="310"/><use href="#hole" x="280" y="330"/><use href="#hole" x="280" y="350"/>
+    <use href="#hole" x="280" y="370"/><use href="#hole" x="280" y="390"/><use href="#hole" x="280" y="410"/>
+    <use href="#hole" x="280" y="430"/><use href="#hole" x="280" y="450"/><use href="#hole" x="280" y="470"/>
+    <use href="#hole" x="280" y="490"/><use href="#hole" x="280" y="510"/><use href="#hole" x="280" y="530"/>
+    <use href="#hole" x="280" y="550"/><use href="#hole" x="280" y="570"/><use href="#hole" x="280" y="590"/>
+    <use href="#hole" x="280" y="610"/><use href="#hole" x="280" y="630"/><use href="#hole" x="280" y="650"/>
+    <!-- Column J -->
+    <use href="#hole" x="300" y="70"/><use href="#hole" x="300" y="90"/><use href="#hole" x="300" y="110"/>
+    <use href="#hole" x="300" y="130"/><use href="#hole" x="300" y="150"/><use href="#hole" x="300" y="170"/>
+    <use href="#hole" x="300" y="190"/><use href="#hole" x="300" y="210"/><use href="#hole" x="300" y="230"/>
+    <use href="#hole" x="300" y="250"/><use href="#hole" x="300" y="270"/><use href="#hole" x="300" y="290"/>
+    <use href="#hole" x="300" y="310"/><use href="#hole" x="300" y="330"/><use href="#hole" x="300" y="350"/>
+    <use href="#hole" x="300" y="370"/><use href="#hole" x="300" y="390"/><use href="#hole" x="300" y="410"/>
+    <use href="#hole" x="300" y="430"/><use href="#hole" x="300" y="450"/><use href="#hole" x="300" y="470"/>
+    <use href="#hole" x="300" y="490"/><use href="#hole" x="300" y="510"/><use href="#hole" x="300" y="530"/>
+    <use href="#hole" x="300" y="550"/><use href="#hole" x="300" y="570"/><use href="#hole" x="300" y="590"/>
+    <use href="#hole" x="300" y="610"/><use href="#hole" x="300" y="630"/><use href="#hole" x="300" y="650"/>
   </g>
 
-  <!-- Row labels -->
-  <g font-size="7.5" fill="#999" text-anchor="end" dominant-baseline="central">
-    <text x="84" y="70">1</text><text x="84" y="90">2</text>
-    <text x="84" y="110">3</text><text x="84" y="130">4</text>
-    <text x="84" y="150">5</text><text x="84" y="170">6</text>
-    <text x="84" y="190">7</text><text x="84" y="210">8</text>
-    <text x="84" y="230">9</text><text x="84" y="250">10</text>
-    <text x="84" y="270">11</text><text x="84" y="290">12</text>
-    <text x="84" y="310">13</text><text x="84" y="330">14</text>
-    <text x="84" y="350">15</text><text x="84" y="370">16</text>
-    <text x="84" y="390">17</text><text x="84" y="410">18</text>
-    <text x="84" y="430">19</text><text x="84" y="450">20</text>
-    <text x="84" y="470">21</text><text x="84" y="490">22</text>
-    <text x="84" y="510">23</text><text x="84" y="530">24</text>
-    <text x="84" y="530">25</text><text x="84" y="570">26</text>
-    <text x="84" y="590">27</text><text x="84" y="610">28</text>
-    <text x="84" y="630">29</text><text x="84" y="650">30</text>
+  <!-- ══════ COLUMN LABELS ══════ -->
+  <g font-size="9" fill="#8a8070" font-weight="700" text-anchor="middle">
+    <text x="100" y="52">A</text><text x="120" y="52">B</text>
+    <text x="140" y="52">C</text><text x="160" y="52">D</text>
+    <text x="180" y="52">E</text><text x="220" y="52">F</text>
+    <text x="240" y="52">G</text><text x="260" y="52">H</text>
+    <text x="280" y="52">I</text><text x="300" y="52">J</text>
   </g>
 
-  <!-- Right-side row labels -->
-  <g font-size="7.5" fill="#999" text-anchor="start" dominant-baseline="central">
-    <text x="316" y="70">1</text><text x="316" y="90">2</text>
-    <text x="316" y="110">3</text><text x="316" y="130">4</text>
-    <text x="316" y="150">5</text><text x="316" y="170">6</text>
-    <text x="316" y="190">7</text><text x="316" y="210">8</text>
-    <text x="316" y="230">9</text><text x="316" y="250">10</text>
-    <text x="316" y="270">11</text><text x="316" y="290">12</text>
-    <text x="316" y="310">13</text><text x="316" y="330">14</text>
-    <text x="316" y="350">15</text><text x="316" y="370">16</text>
-    <text x="316" y="390">17</text><text x="316" y="410">18</text>
-    <text x="316" y="430">19</text><text x="316" y="450">20</text>
-    <text x="316" y="470">21</text><text x="316" y="490">22</text>
-    <text x="316" y="510">23</text><text x="316" y="530">24</text>
-    <text x="316" y="530">25</text><text x="316" y="570">26</text>
-    <text x="316" y="590">27</text><text x="316" y="610">28</text>
-    <text x="316" y="630">29</text><text x="316" y="650">30</text>
+  <!-- ══════ ROW LABELS ══════ -->
+  <g font-size="7.5" fill="#a09888" font-weight="600" dominant-baseline="central">
+    <!-- Left -->
+    <g text-anchor="end">
+      <text x="82" y="70">1</text><text x="82" y="90">2</text><text x="82" y="110">3</text>
+      <text x="82" y="130">4</text><text x="82" y="150">5</text><text x="82" y="170">6</text>
+      <text x="82" y="190">7</text><text x="82" y="210">8</text><text x="82" y="230">9</text>
+      <text x="82" y="250">10</text><text x="82" y="270">11</text><text x="82" y="290">12</text>
+      <text x="82" y="310">13</text><text x="82" y="330">14</text><text x="82" y="350">15</text>
+      <text x="82" y="370">16</text><text x="82" y="390">17</text><text x="82" y="410">18</text>
+      <text x="82" y="430">19</text><text x="82" y="450">20</text><text x="82" y="470">21</text>
+      <text x="82" y="490">22</text><text x="82" y="510">23</text><text x="82" y="530">24</text>
+      <text x="82" y="550">25</text><text x="82" y="570">26</text><text x="82" y="590">27</text>
+      <text x="82" y="610">28</text><text x="82" y="630">29</text><text x="82" y="650">30</text>
+    </g>
+    <!-- Right -->
+    <g text-anchor="start">
+      <text x="318" y="70">1</text><text x="318" y="90">2</text><text x="318" y="110">3</text>
+      <text x="318" y="130">4</text><text x="318" y="150">5</text><text x="318" y="170">6</text>
+      <text x="318" y="190">7</text><text x="318" y="210">8</text><text x="318" y="230">9</text>
+      <text x="318" y="250">10</text><text x="318" y="270">11</text><text x="318" y="290">12</text>
+      <text x="318" y="310">13</text><text x="318" y="330">14</text><text x="318" y="350">15</text>
+      <text x="318" y="370">16</text><text x="318" y="390">17</text><text x="318" y="410">18</text>
+      <text x="318" y="430">19</text><text x="318" y="450">20</text><text x="318" y="470">21</text>
+      <text x="318" y="490">22</text><text x="318" y="510">23</text><text x="318" y="530">24</text>
+      <text x="318" y="550">25</text><text x="318" y="570">26</text><text x="318" y="590">27</text>
+      <text x="318" y="610">28</text><text x="318" y="630">29</text><text x="318" y="650">30</text>
+    </g>
   </g>
 
-  <!-- ═══════════ RED CIRCUIT ═══════════ -->
+  <!-- ══════════════════════════════════════════ -->
+  <!--              RED CIRCUIT                   -->
+  <!-- ══════════════════════════════════════════ -->
 
-  <!-- Red button body (rows 1-4, D to H, straddling channel) -->
-  <rect x="153" y="63" width="114" height="54" rx="4" fill="#d32f2f" opacity="0.85" stroke="#b71c1c" stroke-width="1"/>
-  <circle cx="210" cy="90" r="11" fill="#b71c1c" stroke="#ef5350" stroke-width="1.2"/>
-  <circle cx="210" cy="90" r="5" fill="#c62828"/>
-  <!-- Red button pin highlights -->
-  <circle cx="160" cy="70" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="160" cy="110" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="70" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="110" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="80" font-size="8" fill="#d32f2f" font-weight="700">SW1</text>
-  <text x="350" y="92" font-size="7" fill="#d32f2f" opacity="0.7">RED</text>
-
-  <!-- 2K Resistor: B11 → A19 -->
-  <!-- Lead wires -->
-  <line x1="120" y1="270" x2="115" y2="310" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="105" y1="390" x2="100" y2="430" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Resistor body -->
-  <rect x="103" y="310" width="14" height="80" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
-  <!-- Bands: red, black, red, gold -->
-  <rect x="103" y="322" width="14" height="5" rx="1" fill="#ff0000"/>
-  <rect x="103" y="335" width="14" height="5" rx="1" fill="#1a1a1a"/>
-  <rect x="103" y="348" width="14" height="5" rx="1" fill="#ff0000"/>
-  <rect x="103" y="367" width="14" height="5" rx="1" fill="#daa520"/>
-  <!-- Pin highlights -->
-  <circle cx="120" cy="270" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="100" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="50" y="348" font-size="8" fill="#d32f2f" font-weight="700" text-anchor="end">R1</text>
-  <text x="50" y="360" font-size="7" fill="#d32f2f" opacity="0.7" text-anchor="end">2K</text>
-
-  <!-- Red LED: E19 → F19 -->
-  <line x1="180" y1="430" x2="193" y2="430" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="207" y1="430" x2="220" y2="430" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="200" cy="430" r="8" fill="#ff1744" opacity="0.75" stroke="#d50000" stroke-width="1.2" filter="url(#glow)"/>
-  <circle cx="198" cy="428" r="2.5" fill="#fff" opacity="0.35"/>
-  <!-- Flat cathode side -->
-  <line x1="207" y1="423" x2="207" y2="437" stroke="#d50000" stroke-width="1.5"/>
-  <!-- Pin highlights -->
-  <circle cx="180" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="220" cy="430" r="3.8" fill="#ff5252" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="428" font-size="8" fill="#d32f2f" font-weight="700">LED1</text>
-  <text x="350" y="440" font-size="7" fill="#d32f2f" opacity="0.7">RED</text>
-
-  <!-- ═══════════ YELLOW CIRCUIT ═══════════ -->
-
-  <!-- Yellow button body (rows 6-10, D to H) -->
-  <rect x="153" y="183" width="114" height="54" rx="4" fill="#f9a825" opacity="0.85" stroke="#f57f17" stroke-width="1"/>
-  <circle cx="210" cy="210" r="11" fill="#f57f17" stroke="#ffca28" stroke-width="1.2"/>
-  <circle cx="210" cy="210" r="5" fill="#e65100"/>
-  <!-- Yellow button pin highlights -->
-  <circle cx="160" cy="190" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="160" cy="230" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="190" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="230" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="200" font-size="8" fill="#f57f17" font-weight="700">SW2</text>
-  <text x="350" y="212" font-size="7" fill="#f57f17" opacity="0.7">YLW</text>
-
-  <!-- 1K Resistor: C17 → B24 -->
-  <!-- Lead wires -->
-  <line x1="140" y1="390" x2="135" y2="425" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="125" y1="495" x2="120" y2="530" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Resistor body -->
-  <rect x="123" y="425" width="14" height="70" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
-  <!-- Bands: brown, black, red, gold -->
-  <rect x="123" y="435" width="14" height="5" rx="1" fill="#8b4513"/>
-  <rect x="123" y="447" width="14" height="5" rx="1" fill="#1a1a1a"/>
-  <rect x="123" y="459" width="14" height="5" rx="1" fill="#ff0000"/>
-  <rect x="123" y="476" width="14" height="5" rx="1" fill="#daa520"/>
-  <!-- Pin highlights -->
-  <circle cx="140" cy="390" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="120" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="50" y="458" font-size="8" fill="#f57f17" font-weight="700" text-anchor="end">R2</text>
-  <text x="50" y="470" font-size="7" fill="#f57f17" opacity="0.7" text-anchor="end">1K</text>
-
-  <!-- Yellow LED: E25 → F25 -->
-  <line x1="180" y1="550" x2="193" y2="550" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="207" y1="550" x2="220" y2="550" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="200" cy="530" r="8" fill="#ffea00" opacity="0.75" stroke="#f9a825" stroke-width="1.2" filter="url(#glow)"/>
-  <circle cx="198" cy="548" r="2.5" fill="#fff" opacity="0.35"/>
-  <line x1="207" y1="543" x2="207" y2="557" stroke="#f9a825" stroke-width="1.5"/>
-  <!-- Pin highlights -->
-  <circle cx="180" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="220" cy="530" r="3.8" fill="#ffea00" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="528" font-size="8" fill="#f57f17" font-weight="700">LED2</text>
-  <text x="350" y="540" font-size="7" fill="#f57f17" opacity="0.7">YLW</text>
-
-  <!-- ═══════════ GREEN CIRCUIT ═══════════ -->
-
-  <!-- Green button body (rows 12-16, D to H) -->
-  <rect x="153" y="303" width="114" height="54" rx="4" fill="#43a047" opacity="0.85" stroke="#2e7d32" stroke-width="1"/>
-  <circle cx="210" cy="330" r="11" fill="#2e7d32" stroke="#66bb6a" stroke-width="1.2"/>
-  <circle cx="210" cy="330" r="5" fill="#1b5e20"/>
-  <!-- Green button pin highlights -->
-  <circle cx="160" cy="310" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="160" cy="350" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="310" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="260" cy="350" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="320" font-size="8" fill="#43a047" font-weight="700">SW3</text>
-  <text x="350" y="332" font-size="7" fill="#43a047" opacity="0.7">GRN</text>
-
-  <!-- 4.7K Resistor: A23 → A30 -->
-  <!-- Lead wires -->
-  <line x1="100" y1="510" x2="100" y2="545" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="100" y1="615" x2="100" y2="650" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
-  <!-- Resistor body -->
-  <rect x="93" y="545" width="14" height="70" rx="3" fill="#d4b88c" stroke="#b8986c" stroke-width="0.8"/>
-  <!-- Bands: yellow, violet, red, gold -->
-  <rect x="93" y="555" width="14" height="5" rx="1" fill="#ffd700"/>
-  <rect x="93" y="567" width="14" height="5" rx="1" fill="#7b2fbe"/>
-  <rect x="93" y="579" width="14" height="5" rx="1" fill="#ff0000"/>
-  <rect x="93" y="596" width="14" height="5" rx="1" fill="#daa520"/>
-  <!-- Pin highlights -->
-  <circle cx="100" cy="510" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="100" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="50" y="578" font-size="8" fill="#43a047" font-weight="700" text-anchor="end">R3</text>
-  <text x="50" y="590" font-size="7" fill="#43a047" opacity="0.7" text-anchor="end">4.7K</text>
-
-  <!-- Green LED: E30 → F30 -->
-  <line x1="180" y1="650" x2="193" y2="650" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <line x1="207" y1="650" x2="220" y2="650" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="200" cy="650" r="8" fill="#00e676" opacity="0.75" stroke="#00c853" stroke-width="1.2" filter="url(#glow)"/>
-  <circle cx="198" cy="648" r="2.5" fill="#fff" opacity="0.35"/>
-  <line x1="207" y1="643" x2="207" y2="657" stroke="#00c853" stroke-width="1.5"/>
-  <!-- Pin highlights -->
-  <circle cx="180" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <circle cx="220" cy="650" r="3.8" fill="#69f0ae" stroke="#fff" stroke-width="1" filter="url(#glow)"/>
-  <!-- Label -->
-  <text x="350" y="648" font-size="8" fill="#43a047" font-weight="700">LED3</text>
-  <text x="350" y="660" font-size="7" fill="#43a047" opacity="0.7">GRN</text>
-
-  <!-- ═══════════ CIRCUIT GROUP LABELS ═══════════ -->
-  <g font-size="10" font-weight="800" letter-spacing="0.05em">
-    <text x="20" y="90" fill="#d32f2f" transform="rotate(-90, 20, 90)" text-anchor="end" opacity="0.25">RED</text>
-    <text x="20" y="210" fill="#f57f17" transform="rotate(-90, 20, 210)" text-anchor="end" opacity="0.25">YELLOW</text>
-    <text x="20" y="330" fill="#43a047" transform="rotate(-90, 20, 330)" text-anchor="end" opacity="0.25">GREEN</text>
+  <!-- SW1: Red tactile button (D1,D3 → H1,H3) -->
+  <g filter="url(#shadow)">
+    <!-- Button housing -->
+    <rect x="152" y="62" width="96" height="56" rx="4" fill="#222" stroke="#444" stroke-width="0.8"/>
+    <rect x="154" y="64" width="92" height="52" rx="3" fill="#2a2a2a"/>
+    <!-- Top cap -->
+    <circle cx="200" cy="90" r="14" fill="url(#btn-red)"/>
+    <circle cx="200" cy="90" r="10" fill="#c62828" stroke="#d32f2f" stroke-width="0.6"/>
+    <circle cx="196" cy="86" r="3" fill="#ef5350" opacity="0.4"/>
+    <!-- Pin markers -->
+    <circle cx="160" cy="70" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="160" cy="110" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="70" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="110" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
   </g>
+  <text x="355" y="85" font-size="8.5" fill="#d32f2f" font-weight="700" font-family="-apple-system, system-ui, sans-serif">SW1</text>
+  <text x="355" y="97" font-size="7" fill="#d32f2f" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">RED BTN</text>
 
-  <!-- Board title -->
-  <text x="200" y="698" text-anchor="middle" font-size="9" fill="#888" font-weight="600" letter-spacing="0.08em">TRAFFIC LIGHT — 30×J BREADBOARD</text>
+  <!-- R1: 2K resistor (B11 → A19) -->
+  <g filter="url(#shadow)">
+    <!-- Lead wires -->
+    <line x1="120" y1="270" x2="114" y2="303" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="106" y1="397" x2="100" y2="430" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Resistor barrel -->
+    <rect x="101" y="303" width="16" height="94" rx="7" fill="url(#res-body)" stroke="#b09860" stroke-width="0.8"/>
+    <!-- End caps -->
+    <rect x="103" y="305" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <rect x="103" y="391" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <!-- Bands: red, black, red, gold -->
+    <rect x="101" y="318" width="16" height="6" rx="1" fill="#e00000"/>
+    <rect x="101" y="332" width="16" height="6" rx="1" fill="#1a1a1a"/>
+    <rect x="101" y="346" width="16" height="6" rx="1" fill="#e00000"/>
+    <rect x="101" y="370" width="16" height="5" rx="1" fill="#daa520"/>
+    <!-- Pin markers -->
+    <circle cx="120" cy="270" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="100" cy="430" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="45" y="348" font-size="8.5" fill="#d32f2f" font-weight="700" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">R1</text>
+  <text x="45" y="360" font-size="7" fill="#d32f2f" opacity="0.6" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">2K</text>
+
+  <!-- LED1: Red LED (E19 → F19) -->
+  <g filter="url(#glow)">
+    <!-- Lead wires -->
+    <line x1="180" y1="430" x2="191" y2="430" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="209" y1="430" x2="220" y2="430" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- LED dome -->
+    <ellipse cx="200" cy="430" rx="9" ry="9" fill="url(#led-red)" stroke="#b71c1c" stroke-width="0.8"/>
+    <!-- Specular highlight -->
+    <ellipse cx="197" cy="427" rx="3.5" ry="2.5" fill="#fff" opacity="0.3"/>
+    <!-- Flat cathode side -->
+    <line x1="208" y1="422" x2="208" y2="438" stroke="#b71c1c" stroke-width="1.8"/>
+    <!-- Long leg indicator (+) -->
+    <text x="181" y="423" font-size="6" fill="#d32f2f" font-weight="800" font-family="-apple-system, system-ui, sans-serif">+</text>
+    <!-- Pin markers -->
+    <circle cx="180" cy="430" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="220" cy="430" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="355" y="428" font-size="8.5" fill="#d32f2f" font-weight="700" font-family="-apple-system, system-ui, sans-serif">LED1</text>
+  <text x="355" y="440" font-size="7" fill="#d32f2f" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">RED</text>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--            YELLOW CIRCUIT                  -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- SW2: Yellow tactile button (D7,D9 → H7,H9) -->
+  <g filter="url(#shadow)">
+    <rect x="152" y="182" width="96" height="56" rx="4" fill="#222" stroke="#444" stroke-width="0.8"/>
+    <rect x="154" y="184" width="92" height="52" rx="3" fill="#2a2a2a"/>
+    <circle cx="200" cy="210" r="14" fill="url(#btn-yellow)"/>
+    <circle cx="200" cy="210" r="10" fill="#e65100" stroke="#f57f17" stroke-width="0.6"/>
+    <circle cx="196" cy="206" r="3" fill="#ffca28" opacity="0.4"/>
+    <circle cx="160" cy="190" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="160" cy="230" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="190" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="230" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="355" y="205" font-size="8.5" fill="#f57f17" font-weight="700" font-family="-apple-system, system-ui, sans-serif">SW2</text>
+  <text x="355" y="217" font-size="7" fill="#f57f17" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">YLW BTN</text>
+
+  <!-- R2: 1K resistor (C17 → B24) -->
+  <g filter="url(#shadow)">
+    <line x1="140" y1="390" x2="135" y2="418" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="125" y1="498" x2="120" y2="530" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="121" y="418" width="16" height="80" rx="7" fill="url(#res-body)" stroke="#b09860" stroke-width="0.8"/>
+    <rect x="123" y="420" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <rect x="123" y="492" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <!-- Bands: brown, black, red, gold -->
+    <rect x="121" y="432" width="16" height="6" rx="1" fill="#8b4513"/>
+    <rect x="121" y="446" width="16" height="6" rx="1" fill="#1a1a1a"/>
+    <rect x="121" y="460" width="16" height="6" rx="1" fill="#e00000"/>
+    <rect x="121" y="479" width="16" height="5" rx="1" fill="#daa520"/>
+    <circle cx="140" cy="390" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="120" cy="530" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="45" y="458" font-size="8.5" fill="#f57f17" font-weight="700" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">R2</text>
+  <text x="45" y="470" font-size="7" fill="#f57f17" opacity="0.6" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">1K</text>
+
+  <!-- LED2: Yellow LED (E24 → F24) -->
+  <g filter="url(#glow)">
+    <line x1="180" y1="530" x2="191" y2="530" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="209" y1="530" x2="220" y2="530" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <ellipse cx="200" cy="530" rx="9" ry="9" fill="url(#led-yellow)" stroke="#f9a825" stroke-width="0.8"/>
+    <ellipse cx="197" cy="527" rx="3.5" ry="2.5" fill="#fff" opacity="0.35"/>
+    <line x1="208" y1="522" x2="208" y2="538" stroke="#f9a825" stroke-width="1.8"/>
+    <text x="181" y="523" font-size="6" fill="#f57f17" font-weight="800" font-family="-apple-system, system-ui, sans-serif">+</text>
+    <circle cx="180" cy="530" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="220" cy="530" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="355" y="528" font-size="8.5" fill="#f57f17" font-weight="700" font-family="-apple-system, system-ui, sans-serif">LED2</text>
+  <text x="355" y="540" font-size="7" fill="#f57f17" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">YLW</text>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--            GREEN CIRCUIT                   -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- SW3: Green tactile button (D13,D15 → H13,H15) -->
+  <g filter="url(#shadow)">
+    <rect x="152" y="302" width="96" height="56" rx="4" fill="#222" stroke="#444" stroke-width="0.8"/>
+    <rect x="154" y="304" width="92" height="52" rx="3" fill="#2a2a2a"/>
+    <circle cx="200" cy="330" r="14" fill="url(#btn-green)"/>
+    <circle cx="200" cy="330" r="10" fill="#1b5e20" stroke="#43a047" stroke-width="0.6"/>
+    <circle cx="196" cy="326" r="3" fill="#66bb6a" opacity="0.4"/>
+    <circle cx="160" cy="310" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="160" cy="350" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="310" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="260" cy="350" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="355" y="325" font-size="8.5" fill="#43a047" font-weight="700" font-family="-apple-system, system-ui, sans-serif">SW3</text>
+  <text x="355" y="337" font-size="7" fill="#43a047" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">GRN BTN</text>
+
+  <!-- R3: 4.7K resistor (A23 → A30) -->
+  <g filter="url(#shadow)">
+    <line x1="100" y1="510" x2="100" y2="538" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="100" y1="618" x2="100" y2="650" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="92" y="538" width="16" height="80" rx="7" fill="url(#res-body)" stroke="#b09860" stroke-width="0.8"/>
+    <rect x="94" y="540" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <rect x="94" y="612" width="12" height="4" rx="2" fill="#b8a070" opacity="0.5"/>
+    <!-- Bands: yellow, violet, red, gold -->
+    <rect x="92" y="552" width="16" height="6" rx="1" fill="#ffd700"/>
+    <rect x="92" y="566" width="16" height="6" rx="1" fill="#7b2fbe"/>
+    <rect x="92" y="580" width="16" height="6" rx="1" fill="#e00000"/>
+    <rect x="92" y="599" width="16" height="5" rx="1" fill="#daa520"/>
+    <circle cx="100" cy="510" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="100" cy="650" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="45" y="578" font-size="8.5" fill="#43a047" font-weight="700" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">R3</text>
+  <text x="45" y="590" font-size="7" fill="#43a047" opacity="0.6" text-anchor="end" font-family="-apple-system, system-ui, sans-serif">4.7K</text>
+
+  <!-- LED3: Green LED (E30 → F30) -->
+  <g filter="url(#glow)">
+    <line x1="180" y1="650" x2="191" y2="650" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <line x1="209" y1="650" x2="220" y2="650" stroke="#999" stroke-width="1.2" stroke-linecap="round"/>
+    <ellipse cx="200" cy="650" rx="9" ry="9" fill="url(#led-green)" stroke="#00a152" stroke-width="0.8"/>
+    <ellipse cx="197" cy="647" rx="3.5" ry="2.5" fill="#fff" opacity="0.35"/>
+    <line x1="208" y1="642" x2="208" y2="658" stroke="#00a152" stroke-width="1.8"/>
+    <text x="181" y="643" font-size="6" fill="#43a047" font-weight="800" font-family="-apple-system, system-ui, sans-serif">+</text>
+    <circle cx="180" cy="650" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+    <circle cx="220" cy="650" r="3" fill="#d4d4d4" stroke="#aaa" stroke-width="0.6"/>
+  </g>
+  <text x="355" y="648" font-size="8.5" fill="#43a047" font-weight="700" font-family="-apple-system, system-ui, sans-serif">LED3</text>
+  <text x="355" y="660" font-size="7" fill="#43a047" opacity="0.6" font-family="-apple-system, system-ui, sans-serif">GRN</text>
+
+  <!-- ══════ BOARD TITLE ══════ -->
+  <text x="200" y="704" text-anchor="middle" font-size="9" fill="#a09888" font-weight="700" letter-spacing="0.1em" font-family="-apple-system, system-ui, sans-serif">TRAFFIC LIGHT — 30 × J BREADBOARD</text>
 </svg>

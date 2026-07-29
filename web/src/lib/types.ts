@@ -7,6 +7,7 @@ export interface Box {
 
 export interface Detection extends Box {
   class?: string
+  comp_type?: string
   confidence?: number
   value: string | null
   bands: string[]

@@ -11,7 +11,7 @@ export default function Layout() {
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 py-3">
       <header className="mb-4 flex items-center justify-between">
         <NavLink to="/" className="text-lg font-bold tracking-tight text-accent">
-          Through<span className="text-ink">Line</span>
+          Board<span className="text-ink">Walk</span>
         </NavLink>
         <nav className="flex gap-1" aria-label="Primary">
           <NavLink to="/" end className={navClass}>Boards</NavLink>

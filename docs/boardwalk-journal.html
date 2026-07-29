@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoardWalk — Technical Journal</title>
+<style>
+  :root {
+    --bg: #0b0f1d;
+    --surface: #141a2c;
+    --surface-2: #1c2340;
+    --accent: #00d4aa;
+    --accent-dim: #00a88640;
+    --warn: #ffb020;
+    --danger: #ff5252;
+    --ink: #e7eaf3;
+    --ink-dim: #8b93ad;
+    --line: #2a3150;
+    --code-bg: #0d1221;
+    --table-stripe: #111730;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f5f9;
+      --surface: #ffffff;
+      --surface-2: #eceef4;
+      --accent: #008a6e;
+      --accent-dim: #00d4aa20;
+      --warn: #b87a00;
+      --danger: #d83030;
+      --ink: #1a1e2c;
+      --ink-dim: #5c6380;
+      --line: #d4d8e4;
+      --code-bg: #eaedf5;
+      --table-stripe: #f0f1f6;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page { max-width: 52rem; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+
+  .header { margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  .header h1 {
+    font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;
+    text-wrap: balance; margin-bottom: 0.5rem;
+  }
+  .header h1 .accent { color: var(--accent); }
+  .header .subtitle { color: var(--ink-dim); font-size: 0.95rem; line-height: 1.6; max-width: 44rem; }
+
+  .toc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 3rem; }
+  .toc-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-dim); margin-bottom: 0.75rem; }
+  .toc ol { list-style: none; counter-reset: toc; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.25rem 2rem; }
+  .toc li { counter-increment: toc; }
+  .toc li::before { content: counter(toc) "."; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 0.4em; display: inline-block; width: 1.6em; }
+  .toc a { color: var(--ink); text-decoration: none; font-size: 0.9rem; }
+  .toc a:hover { color: var(--accent); }
+
+  .section { margin-bottom: 3rem; }
+  .section h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); text-wrap: balance; }
+  .section h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  p { margin-bottom: 1rem; }
+  strong { font-weight: 650; }
+  em { font-style: italic; }
+
+  code { font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 4px; word-break: break-word; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; overflow-x: auto; margin-bottom: 1rem; font-size: 0.82rem; line-height: 1.6; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  ul, ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+  li { margin-bottom: 0.35rem; }
+  li > ul, li > ol { margin-top: 0.35rem; margin-bottom: 0; }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 1.25rem; border-radius: 8px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  thead { background: var(--surface); }
+  th { text-align: left; padding: 0.6rem 0.9rem; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-dim); border-bottom: 2px solid var(--line); white-space: nowrap; }
+  td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--line); }
+  tr:nth-child(even) td { background: var(--table-stripe); }
+  tr:last-child td { border-bottom: none; }
+
+  .callout { background: var(--accent-dim); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.92rem; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.75rem; color: var(--ink); }
+  h4 { font-size: 0.92rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--ink-dim); }
+
+  .tag { display: inline-block; background: var(--accent-dim); color: var(--accent); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.2em 0.6em; border-radius: 4px; vertical-align: middle; margin-left: 0.4em; }
+
+  .waterfall { margin-bottom: 1.5rem; }
+  .wf-row { display: grid; grid-template-columns: 11rem 1fr 4.5rem; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; font-size: 0.82rem; }
+  .wf-label { text-align: right; white-space: nowrap; color: var(--ink-dim); font-weight: 500; }
+  .wf-label .wf-loc { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; display: block; line-height: 1.2; }
+  .wf-track { height: 1.4rem; position: relative; border-radius: 3px; overflow: visible; }
+  .wf-bar { position: absolute; top: 0; height: 100%; border-radius: 3px; min-width: 2px; transition: opacity 0.15s; }
+  .wf-bar:hover { opacity: 0.85; }
+  .wf-bar.browser  { background: #3b82f6; }
+  .wf-bar.network  { background: #f59e0b; background-image: repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(0,0,0,0.15) 3px, rgba(0,0,0,0.15) 6px); }
+  .wf-bar.jetson   { background: var(--accent); }
+  .wf-bar.fastapi  { background: #a855f7; }
+  .wf-time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
+  .wf-legend { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: 0.78rem; color: var(--ink-dim); }
+  .wf-legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 0.35em; }
+  .wf-approx { font-size: 0.72rem; color: var(--ink-dim); font-style: italic; margin-top: -0.25rem; margin-bottom: 1rem; }
+
+  .footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-dim); text-align: center; }
+
+  .diagram-wrap { position: relative; margin-bottom: 1.25rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: zoom-in; transition: all 0.3s ease; }
+  .diagram-wrap .diagram-hint { position: absolute; top: 0.5rem; right: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.7rem; color: var(--ink-dim); pointer-events: none; opacity: 0.8; transition: opacity 0.2s; z-index: 2; }
+  .diagram-wrap.expanded { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; margin: 0; border-radius: 0; border: none; background: var(--bg); cursor: zoom-out; display: flex; align-items: center; justify-content: center; padding: 2rem; overflow: auto; }
+  .diagram-wrap.expanded .diagram-hint { display: none; }
+  .diagram-wrap.expanded pre.mermaid, .diagram-wrap.expanded .mermaid { max-width: 100%; max-height: 100%; overflow: auto; font-size: 1rem; }
+  .diagram-wrap.expanded svg { width: 95vw !important; max-width: 95vw !important; height: auto !important; max-height: 90vh; }
+  .diagram-wrap pre.mermaid, .diagram-wrap .mermaid { margin-bottom: 0; border: none; border-radius: 0; }
+
+  .term { border-bottom: 1px dashed var(--accent); cursor: help; position: relative; }
+  .term .tip { visibility: hidden; opacity: 0; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.65rem; font-size: 0.78rem; font-weight: 400; color: var(--ink); white-space: normal; width: max-content; max-width: 280px; line-height: 1.4; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: opacity 0.15s, visibility 0.15s; pointer-events: none; }
+  .term:hover .tip { visibility: visible; opacity: 1; }
+
+  @media (max-width: 640px) {
+    .page { padding: 1.25rem 1rem 4rem; }
+    .header h1 { font-size: 1.5rem; }
+    .toc ol { grid-template-columns: 1fr; }
+    table { font-size: 0.8rem; }
+    th, td { padding: 0.4rem 0.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<div class="header">
+  <h1>Board<span class="accent">Walk</span> — Technical Journal</h1>
+  <p class="subtitle">A guided through-hole component assembly system: a browser UI walks a builder through a schematic, verifies each part under a USB digital microscope using computer vision, then guides manual placement onto a board. Inference for the CV models runs on a Jetson Orin Nano Super on the LAN. This document is a build log — architecture, trade-offs, dead ends, and every number that came out of a benchmark or a training run.</p>
+</div>
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#s1">System Architecture</a></li>
+    <li><a href="#s2">Hardware Setup</a></li>
+    <li><a href="#s3">Model Evolution</a></li>
+    <li><a href="#s4">Data Quality Audit &amp; Fixes</a></li>
+    <li><a href="#s5">Performance Benchmarks</a></li>
+    <li><a href="#s6">Jetson Optimization</a></li>
+    <li><a href="#s7">Key Technical Decisions</a></li>
+    <li><a href="#s8">Planned Optimizations</a></li>
+    <li><a href="#s9">Metrics Glossary</a></li>
+    <li><a href="#s10">M1.5 — UI Modernization</a></li>
+    <li><a href="#s11">M2 — Microscope-Assisted Placement</a></li>
+  </ol>
+</nav>
+
+<!-- Section 1 -->
+<div class="section" id="s1">
+<h2><span class="num">1.</span> System Architecture</h2>
+
+<p><strong>Frontend</strong>: a React 19 + TypeScript single-page app (<code>web/</code>, Vite build), served by FastAPI as static files — see section 10 for the M1.5 migration off the original Jinja2/vanilla-JS stack.</p>
+
+<div class="diagram-wrap" onclick="this.classList.toggle('expanded')">
+<span class="diagram-hint">Click to expand</span>
+<pre class="mermaid">
+graph LR
+  CAM["USB Microscope\n1600×1200 @ 5fps"]
+
+  subgraph Browser["Browser (React SPA)"]
+    direction TB
+    ENGINE["InferenceEngine\n(plain TypeScript)"]
+    RENDER["renderLoop()\nrAF · video + overlay"]
+    INFER["inferTick()\n150ms · capture → send"]
+    TRACK["IoU Tracker\n+ Value Stabilizer"]
+    REACT["React Components\nChecklist · Status"]
+
+    ENGINE --> RENDER
+    ENGINE --> INFER
+    INFER --> TRACK
+    TRACK -->|onChecklist\nonStatus| REACT
+  end
+
+  CAM -->|getUserMedia| ENGINE
+
+  subgraph Server["FastAPI Server (laptop)"]
+    direction TB
+    WS["/ws/infer\nbinary JPEG"]
+    HTTP["/infer/full\nbase64 JSON"]
+    PIPE["inference.py\nNMS · sort · correct · decode"]
+    WFLOW["workflow.py\n(optional single-trip)"]
+    SPA["SPA serving\nweb/dist + /static"]
+
+    WS --> PIPE
+    HTTP --> PIPE
+    PIPE -.->|THROUGHLINE_WORKFLOW=1| WFLOW
+  end
+
+  subgraph Jetson["Jetson Orin Nano Super"]
+    direction TB
+    INFSRV["Roboflow Inference Server\nport 9001 · GPU (1024 CUDA)"]
+    BODY["Body Model\nYOLO26 Nano\nresistors + LEDs + buttons"]
+    BAND["Band Model\nRF-DETR Nano v6\n384×384 · resistors only"]
+
+    INFSRV --> BODY
+    INFSRV --> BAND
+  end
+
+  INFER -->|"WebSocket (primary)\nraw binary JPEG"| WS
+  INFER -.->|"HTTP (fallback)\nbase64 JSON"| HTTP
+  PIPE -->|"HTTP · parallel\nThreadPoolExecutor"| INFSRV
+  WFLOW -->|"HTTP · single trip\n/workflows/run"| INFSRV
+
+  style CAM fill:#2a1a3c,stroke:#9c27b0,color:#e7eaf3
+  style Browser fill:#141a2c,stroke:#2a3150,color:#e7eaf3
+  style Server fill:#1c2340,stroke:#2a3150,color:#e7eaf3
+  style Jetson fill:#0d2a20,stroke:#00d4aa,color:#e7eaf3
+</pre>
+</div>
+
+<h3>End-to-end flow (part verification / "collection" phase)</h3>
+<ol>
+  <li>Browser opens <code>getUserMedia</code> on the USB digital microscope (<code>/dev/video2</code>, 1600×1200 native, ~5fps hardware-limited).</li>
+  <li>Client-side canvas resizes the frame to 640px wide, JPEG-encodes it (quality 0.65 client-side), base64-encodes it into a JSON body for the HTTP fallback path.</li>
+  <li>Browser sends the frame to FastAPI via WebSocket (<code>/ws/infer</code>, raw binary JPEG) or HTTP fallback (<code>POST /infer/full</code>, base64 JSON).</li>
+  <li>FastAPI forwards each request as a fresh HTTP call to the Roboflow inference server running on the Jetson (<code>http://192.168.1.125:9001</code>), using the same request/response shape whether pointed at the Jetson or at Roboflow's hosted serverless endpoint.</li>
+  <li>Results come back as normalized prediction dicts (class, confidence, <code>x1/y1/x2/y2</code>, <code>cx/cy</code>) — <code>infer.parse_predictions()</code> derives corner coordinates from Roboflow's center/width/height format, rounding the far corner from the near one rather than rounding both independently (avoids a banker's-rounding-off-by-one on half-pixel boxes).</li>
+  <li>Server-side spatial filtering assigns each band detection to the nearest body box (±20px padding), applies <span class="term">NMS<span class="tip">Non-Maximum Suppression — removes duplicate overlapping detections by keeping only the highest-confidence box when two boxes overlap more than a threshold (IoU 0.4 here).</span></span> (<span class="term">IoU<span class="tip">Intersection over Union — overlap area divided by union area of two boxes. Used both in NMS (to decide if two boxes are duplicates) and in tracking (to match boxes across frames).</span></span> 0.4, cap 4 bands), sorts bands along the body's long axis, and runs structural correction before decoding to an ohm value.</li>
+  <li>Browser scales detections back from the 640px inference frame to display resolution, feeds them through a client-side IoU tracker for stable per-object IDs across frames, applies a <span class="term">5-frame/3-vote temporal quorum<span class="tip">The value stabilizer keeps a sliding window of the last 5 readings for each tracked object. A value only "locks in" when at least 3 of those 5 frames agree — filtering out single-frame misreads from the model.</span></span> to stabilize the displayed value, matches tracked objects against the current step's parts checklist, and draws green/red/yellow overlays + colored band swatches on a canvas. As of M1.5 all of this lives in one plain-TypeScript <code>InferenceEngine</code> class (<code>web/src/engine/engine.ts</code>).</li>
+  <li>Once every checklist item is green, the user confirms and the client state machine navigates to the placement view for that step.</li>
+</ol>
+
+<h3>Inference pipeline — single frame data flow</h3>
+<div class="diagram-wrap" onclick="this.classList.toggle('expanded')">
+<span class="diagram-hint">Click to expand</span>
+<pre class="mermaid">
+flowchart TB
+  subgraph laptop["Laptop (Browser + FastAPI)"]
+    direction TB
+    FRAME["USB Microscope\n1600×1200"]
+    RESIZE["Client Resize\n→ 640px wide"]
+    JPEG["JPEG Encode\nquality 0.65"]
+    FASTAPI["FastAPI Server\n/ws/infer or /infer/full"]
+
+    FRAME --> RESIZE --> JPEG
+    JPEG -->|"WebSocket binary\nor HTTP base64"| FASTAPI
+  end
+
+  subgraph jetson["Jetson GPU"]
+    direction TB
+    BODY_M["Body Detection\nYOLO26 Nano · conf ≥ 0.30\nresistors + LEDs + buttons"]
+    BAND_M["Band Classification\nRF-DETR Nano v6 · conf ≥ 0.25\nresistors only"]
+  end
+
+  FASTAPI -->|"HTTP · parallel\nThreadPoolExecutor"| jetson
+  BODY_M & BAND_M --> NMS
+
+  subgraph laptop2["Laptop (FastAPI post-processing)"]
+    direction TB
+    NMS["NMS\nIoU 0.4 · max 4 bands"]
+    SORT["Sort Bands\nalong body long axis"]
+    CORRECT["Structural Correction\ndirection + confusion pairs"]
+    DECODE["Decode → Ohms\ndigit · digit · mult · tol"]
+
+    NMS --> SORT --> CORRECT --> DECODE
+  end
+
+  subgraph laptop3["Laptop (Browser post-processing)"]
+    direction TB
+    SCALE["Scale to Display\n640px → 1600px coords"]
+    TRACKER["IoU Tracker\nstable object IDs"]
+    STAB["Value Stabilizer\n5-frame / 3-vote quorum"]
+    MATCH["Checklist Matcher\ntrack → part"]
+    DRAW["Canvas Overlay\ngreen ✓ / red ✗ / yellow ?"]
+
+    SCALE --> TRACKER --> STAB --> MATCH --> DRAW
+  end
+
+  DECODE --> SCALE
+
+  style laptop fill:#141a2c,stroke:#2a3150,color:#e7eaf3
+  style jetson fill:#0d2a20,stroke:#00d4aa,color:#e7eaf3
+  style laptop2 fill:#1c2340,stroke:#2a3150,color:#e7eaf3
+  style laptop3 fill:#141a2c,stroke:#2a3150,color:#e7eaf3
+</pre>
+</div>
+
+<h3>Two-model approach — why not one model</h3>
+<ul>
+  <li><strong>Body model</strong> (<code>YOLO26 Nano</code>) finds resistor bodies, color-specific LEDs (<code>red led body</code>, <code>blue led body</code>, etc.), and color-specific buttons (<code>red button</code>, <code>green button</code>, etc.).</li>
+  <li><strong>Band-color model</strong> (<code>resistor-band-color-jdshk/6</code>) finds individual color bands and classifies each one's color.</li>
+  <li>Values are <em>decoded</em>, not predicted directly: 2 digit bands + 1 multiplier + 1 tolerance → ohms, via a lookup table. This generalizes to resistance values never seen in training.</li>
+  <li>Decision: train one detector per "metadata" dimension (body → then band-color; later LED-color, capacitor-value, etc.) rather than one large multi-class model for everything.</li>
+  <li>Body and band models run <strong>in parallel</strong> via <code>ThreadPoolExecutor(max_workers=2)</code> since they're independent.</li>
+</ul>
+
+<h3>Key modules</h3>
+<ul>
+  <li><code>infer.py</code> — thin HTTP client to the Roboflow inference API. Sends full, unresized frames.</li>
+  <li><code>server/inference.py</code> — the full detection → NMS → sort → correct → decode pipeline.</li>
+  <li><code>server/capture.py</code> — dataset capture/labeling tool routes.</li>
+  <li><code>server/workflow.py</code> — optional single-round-trip Roboflow Workflow inference path.</li>
+  <li><code>web/src/engine/engine.ts</code> — the <code>InferenceEngine</code> class: camera loop, WebSocket/HTTP inference, IoU tracker, temporal stabilizer, checklist matching, canvas overlay drawing.</li>
+  <li><code>web/src/pages/*</code> — React route components that own layout and checklist/status display.</li>
+</ul>
+</div>
+
+<!-- Section 2 -->
+<div class="section" id="s2">
+<h2><span class="num">2.</span> Hardware Setup</h2>
+
+<ul>
+  <li><strong>Jetson Orin Nano Super</strong>: 8GB shared CPU/GPU RAM (LPDDR5, unified memory), 1024 CUDA cores, running in 25W power mode.</li>
+  <li><strong>Inference server</strong>: <code>roboflow/roboflow-inference-server-jetson-6.0.0</code>, GPU-accelerated image with <code>--runtime nvidia</code>, listening on port 9001.</li>
+  <li><strong>GPU acceleration confirmed empirically</strong>: <code>tegrastats</code> showed GPU utilization at 98–99% during inference calls.</li>
+  <li><strong>Thermals</strong>: peaked at ~53–57°C across every benchmark run, well below throttling. Fan stayed at quiet baseline (~27%) the entire time.</li>
+  <li><strong>Camera</strong>: USB digital microscope on the laptop (<code>/dev/video2</code>, 1600×1200 @ 5fps), accessed via browser <code>getUserMedia</code>.</li>
+</ul>
+</div>
+
+<!-- Section 3 -->
+<div class="section" id="s3">
+<h2><span class="num">3.</span> Model Evolution</h2>
+
+<p>All models are RF-DETR variants trained via Roboflow, versioned under the same project (<code>bryans-workspace-jdkwb/resistor-band-color-jdshk</code>).</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Version</th><th>Architecture</th><th><span class="term">mAP@50<span class="tip">Mean Average Precision at 50% IoU — a prediction needs only 50% overlap with ground truth to count as correct. The standard accuracy metric used throughout this project.</span></span></th><th>Precision</th><th>Recall</th><th>Preprocessing</th><th>Outcome</th></tr></thead>
+  <tbody>
+    <tr><td>v2</td><td>RF-DETR Medium</td><td><strong>99.64%</strong></td><td>99%</td><td>98.3%</td><td>auto-orient, 576×576 stretch, 2×2 tile, no contrast</td><td>Baseline that worked well</td></tr>
+    <tr><td>v3</td><td>RF-DETR Medium</td><td><strong>94.01%</strong></td><td>—</td><td>—</td><td>+ <span class="term">CLAHE<span class="tip">Contrast Limited Adaptive Histogram Equalization — an image preprocessing technique that locally enhances contrast. Was root-caused as the v3 regression: it changes the color distribution the model relies on for band classification.</span></span> auto-contrast</td><td>Accuracy regression — root-caused to auto-contrast</td></tr>
+    <tr><td>v4</td><td>NAS run</td><td>88.8–93.1%</td><td>—</td><td>—</td><td>no resize, Adaptive Equalization</td><td>Never deployable on Jetson</td></tr>
+    <tr><td>v5</td><td>RF-DETR Nano</td><td><strong>94.8%</strong></td><td>95.9%</td><td>89.2%</td><td>384×384, 2×2 tile, no auto-contrast</td><td>Deployed — better latency/thermals/power</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>v2 → v3 regression</h3>
+<p>The first hypothesis was that v3's accuracy drop was caused by a missing resize step. The user corrected this explicitly — v3 <em>did</em> have the 576×576 resize; the only variable that changed was adding CLAHE auto-contrast preprocessing. That reframing identified auto-contrast as the actual cause, leading to its removal from both training config and inference pipeline.</p>
+
+<div class="callout"><p><strong>Lesson:</strong> A good example of the value of a domain expert correcting an LLM's plausible-but-wrong root cause before it gets baked into the next training run.</p></div>
+
+<h3>v4 (NAS) — undeployable on the Jetson</h3>
+<p>Every NAS child model returned HTTP 404 when called against the Jetson inference server — child models apparently need to be published to a project version before the Jetson-hosted server can serve them. NAS was abandoned as a deployment path.</p>
+
+<h3>v5 (Nano) — final production choice</h3>
+<p>RF-DETR Nano trained at 384×384 after the data audit fixes and auto-contrast removal. Lower mAP@50 than v2, but v2's numbers were partly propped up by training-data mislabels being present in both train and eval splits. Adopted for its latency/power/thermal advantage (~23% faster, ~15% less power).</p>
+
+<h3>RF-DETR input sizes</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Model</th><th>Default input</th><th>Stride</th></tr></thead>
+  <tbody>
+    <tr><td>RF-DETR Nano</td><td>640×640</td><td>multiple of 32</td></tr>
+    <tr><td>RF-DETR Base</td><td>616×616</td><td>multiple of 56</td></tr>
+    <tr><td>RF-DETR Medium</td><td>576×576</td><td>multiple of 56</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<!-- Section 4 -->
+<div class="section" id="s4">
+<h2><span class="num">4.</span> Data Quality Audit &amp; Fixes</h2>
+
+<p>Triggered by the v2 → v3/v4 accuracy regressions — rather than accept "newer model, worse numbers" as a training config problem alone, the training dataset itself was audited via the Roboflow API.</p>
+
+<h3>Issue 1 — 100K-ohm resistors systematically mislabeled (critical)</h3>
+<p>A 100K resistor should decode as <code>brown-black-yellow-gold</code>. All ~20 100K images had the yellow multiplier band mislabeled as <code>brown</code>. This directly taught the model that yellow and brown are the same class — poisoning exactly the brown/black/yellow/gold confusion cluster.</p>
+<p><strong>Root cause:</strong> the labeling-assist workflow mapped the multiplier band incorrectly for the 100K value.</p>
+<p><strong>Fix:</strong> 19 images corrected via Roboflow REST API (<code>POST /{workspace}/{project}/annotate/{image_id}?overwrite=true</code>) with corrected Pascal VOC XML per image.</p>
+
+<h3>Issue 2 — Extra (5th) annotation on 2 images</h3>
+<p><code>0130_100Kohm.jpg</code> and <code>0131_100Kohm.jpg</code> had 5 bounding boxes instead of 4. Fixed in the same corrected-XML upload.</p>
+
+<h3>Issue 3 — Severe class imbalance</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Annotation count</th><th>Classes</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>silver, white</td></tr>
+    <tr><td>17</td><td>grey</td></tr>
+    <tr><td>30–36</td><td>orange, blue, green</td></tr>
+    <tr><td>62</td><td>yellow, violet</td></tr>
+    <tr><td>172–186</td><td>black, brown</td></tr>
+    <tr><td>293–336</td><td>red, gold</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Gold and red have ~10–20× the representation of the rarest classes. Hue-shift augmentation was rejected because color <em>is</em> the classification signal — teaching the model hue-invariance would blur exactly the distinctions that needed help.</p>
+
+<div class="callout"><p><strong>Lesson:</strong> Training-data quality beat every architecture decision made in this project. The annotation cleanup was expected to help more than the Medium→Nano architecture swap hurt.</p></div>
+</div>
+
+<!-- Section 5 -->
+<div class="section" id="s5">
+<h2><span class="num">5.</span> Performance Benchmarks</h2>
+
+<p>All benchmarks run against the live Jetson with <code>tegrastats</code> monitoring GPU utilization, temperature, and power draw concurrently.</p>
+
+<h3>Effect of <code>jetson_clocks</code></h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Mode</th><th>Before (dynamic)</th><th>After (locked)</th><th>Improvement</th></tr></thead>
+  <tbody>
+    <tr><td>Sequential (body → band)</td><td>~356ms, 2.8 fps</td><td>281ms, 3.6 fps</td><td><strong>21% faster</strong></td></tr>
+    <tr><td>Parallel (body ‖ band)</td><td>~370ms, 2.7 fps</td><td>231ms, 4.3 fps</td><td><strong>37% faster</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Nano vs. Medium (both with <code>jetson_clocks</code> locked)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Nano</th><th>Medium</th><th>Delta</th></tr></thead>
+  <tbody>
+    <tr><td>Band-only avg</td><td><strong>120ms</strong> (8.4 fps)</td><td>140ms (7.1 fps)</td><td>Nano 1.17× faster</td></tr>
+    <tr><td>Band-only p50</td><td><strong>101ms</strong></td><td>135ms</td><td>—</td></tr>
+    <tr><td>Parallel (body+band) avg</td><td><strong>173ms</strong> (5.8 fps)</td><td>213ms (4.7 fps)</td><td>Nano 1.23× faster</td></tr>
+    <tr><td>Sustained throughput</td><td><strong>6.0 fps</strong></td><td>4.8 fps</td><td>Nano 1.25× faster</td></tr>
+    <tr><td>Cold-start</td><td>9.7s</td><td>151ms (cached)</td><td>Nano pays one-time load</td></tr>
+    <tr><td>GPU temp peak</td><td><strong>55°C</strong></td><td>57°C</td><td>Nano 2°C cooler</td></tr>
+    <tr><td>Power draw peak</td><td><strong>13.6W</strong></td><td>16.0W</td><td>Nano ~15% less power</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Overall: Nano is ~23% faster, runs cooler, and pulls less power — at the cost of ~5 points of mAP@50.</p>
+
+<h3>Pre-optimization single-pipeline breakdown (Medium)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Step</th><th>Avg time</th><th>Share</th></tr></thead>
+  <tbody>
+    <tr><td>Resize (client)</td><td>1.5ms</td><td>—</td></tr>
+    <tr><td>JPEG encode</td><td>1.0ms</td><td>—</td></tr>
+    <tr><td>Auto-contrast (CLAHE, later removed)</td><td>2.6ms</td><td>—</td></tr>
+    <tr><td>Body model call (Jetson)</td><td>175ms</td><td>bottleneck #1</td></tr>
+    <tr><td>Band model call (Jetson)</td><td>226ms</td><td>bottleneck #2</td></tr>
+    <tr><td>Post-process</td><td>&lt;0.1ms</td><td>—</td></tr>
+    <tr><td><strong>Full sequential pipeline</strong></td><td><strong>435ms</strong></td><td><strong>~2.3 fps</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The two network+GPU model calls accounted for 401ms of the 435ms total (92%) — this justified parallelizing the two calls before touching anything else.</p>
+
+<p><strong>Power/thermal headroom:</strong> peak draw topped out at 16.0W against a 25W budget. The GPU clock is already pinned at max, but inference is bursty — the bottleneck is round-trip/scheduling overhead, not raw silicon throughput.</p>
+
+<h3>Current pipeline latency waterfall (Nano, parallel, M1.5)</h3>
+
+<div class="wf-legend">
+  <span><span class="wf-legend-swatch" style="background:#3b82f6"></span>Browser</span>
+  <span><span class="wf-legend-swatch" style="background:#f59e0b; background-image: repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(0,0,0,0.15) 3px, rgba(0,0,0,0.15) 6px)"></span>Network <em>(≈ est.)</em></span>
+  <span><span class="wf-legend-swatch" style="background:#a855f7"></span>FastAPI (laptop)</span>
+  <span><span class="wf-legend-swatch" style="background:var(--accent)"></span>Jetson GPU</span>
+</div>
+
+<div class="waterfall" id="wf-resistor">
+<div class="wf-row"><div class="wf-label">Resize 1600→640<span class="wf-loc">browser</span></div><div class="wf-track"><div class="wf-bar browser" style="left:0%;width:1.1%"></div></div><div class="wf-time">~2 ms</div></div>
+<div class="wf-row"><div class="wf-label">JPEG encode q=0.65<span class="wf-loc">browser</span></div><div class="wf-track"><div class="wf-bar browser" style="left:1.1%;width:0.6%"></div></div><div class="wf-time">~1 ms</div></div>
+<div class="wf-row"><div class="wf-label">WebSocket → server<span class="wf-loc">localhost</span></div><div class="wf-track"><div class="wf-bar network" style="left:1.7%;width:0.6%"></div></div><div class="wf-time">&lt;1 ms</div></div>
+<div class="wf-row"><div class="wf-label">HTTP → Jetson<span class="wf-loc">LAN ≈ unbenched</span></div><div class="wf-track"><div class="wf-bar network" style="left:2.3%;width:3.3%"></div></div><div class="wf-time">~5‑8 ms ≈</div></div>
+<div class="wf-row"><div class="wf-label">Body (YOLO26 Nano)<span class="wf-loc">jetson GPU</span></div><div class="wf-track"><div class="wf-bar jetson" style="left:5.6%;width:44.4%"></div></div><div class="wf-time">~80 ms</div></div>
+<div class="wf-row"><div class="wf-label">Band (RF-DETR Nano v6)<span class="wf-loc">jetson GPU ‖ parallel</span></div><div class="wf-track"><div class="wf-bar jetson" style="left:5.6%;width:66.7%"></div></div><div class="wf-time">~120 ms</div></div>
+<div class="wf-row"><div class="wf-label">HTTP ← Jetson<span class="wf-loc">LAN ≈ unbenched</span></div><div class="wf-track"><div class="wf-bar network" style="left:72.3%;width:3.3%"></div></div><div class="wf-time">~5‑8 ms ≈</div></div>
+<div class="wf-row"><div class="wf-label">NMS + decode<span class="wf-loc">fastapi</span></div><div class="wf-track"><div class="wf-bar fastapi" style="left:75.6%;width:1.1%"></div></div><div class="wf-time">~2 ms</div></div>
+<div class="wf-row"><div class="wf-label">WebSocket ← server<span class="wf-loc">localhost</span></div><div class="wf-track"><div class="wf-bar network" style="left:76.7%;width:0.6%"></div></div><div class="wf-time">&lt;1 ms</div></div>
+<div class="wf-row"><div class="wf-label">Scale + track + stabilize<span class="wf-loc">browser</span></div><div class="wf-track"><div class="wf-bar browser" style="left:77.3%;width:1.7%"></div></div><div class="wf-time">~3 ms</div></div>
+<div class="wf-row"><div class="wf-label">Canvas overlay<span class="wf-loc">browser</span></div><div class="wf-track"><div class="wf-bar browser" style="left:79%;width:0.6%"></div></div><div class="wf-time">~1 ms</div></div>
+</div>
+
+<p class="wf-approx">Hatched bars (≈) are rough estimates — LAN round-trip has not been benchmarked. Total measured: <strong>~173 ms (5.8 fps)</strong> for resistors with parallel inference. LEDs skip band classification → ~80 ms GPU time → estimated <strong>~95 ms (10+ fps)</strong>.</p>
+
+<div class="callout">
+<p><strong>Where does the time go?</strong> GPU inference dominates at ~120 ms (69% of total). Network round-trips to the Jetson are the biggest unknown — a wired Gigabit connection should keep them under 10 ms total, but Wi-Fi or congested switches could add 20‑40 ms. Worth benchmarking if latency matters.</p>
+</div>
+</div>
+
+<!-- Section 6 -->
+<div class="section" id="s6">
+<h2><span class="num">6.</span> Jetson Optimization</h2>
+
+<ul>
+  <li><strong><code>jetson_clocks</code> activated and persisted</strong>: locks CPU at 1.728GHz and GPU at 1.02GHz. Made persistent via systemd service — alone was a 21–37% latency win.</li>
+  <li><strong>Power mode confirmed at 25W</strong> — peak draw (16.0W) never approached it.</li>
+  <li><strong>Container cleanup:</strong> stopped 6 unnecessary containers (<code>ollama</code>, 5 Roboflow edge-stack pieces), freed ~290MB RAM.</li>
+  <li><strong>The <code>rfdm</code> daemon:</strong> Roboflow Device Manager service that recreates edge-stack containers. User chose to leave it running — the ~730MB overhead is accepted as intentional cost.</li>
+  <li><strong>GNOME desktop disabled</strong> for headless operation — cut ~170MB GUI overhead.</li>
+  <li><strong>Memory pressure:</strong> 7.1GB used / ~7.5GB total with 2.6GB swap. The inference container alone needs ~5.4GB for model weights.</li>
+  <li><strong>GPU utilization confirmed at 98–99%</strong> during inference calls.</li>
+  <li><strong>Temperatures stable at 48–57°C</strong>, no thermal throttling observed at any point.</li>
+</ul>
+</div>
+
+<!-- Section 7 -->
+<div class="section" id="s7">
+<h2><span class="num">7.</span> Key Technical Decisions</h2>
+
+<h3>Removed auto_contrast (CLAHE)</h3>
+<p>Had been added to match a v3 training run that used Adaptive Equalization — but v3 turned out to be <em>worse</em> than v2. Once resize was ruled out as the differentiator, auto-contrast was identified as the actual regression cause and stripped from both training configs and live inference code.</p>
+
+<h3>Parallel inference</h3>
+<p>Body and band models are independent, so <code>detect_and_infer()</code> fires both HTTP calls concurrently via <span class="term">ThreadPoolExecutor<span class="tip">Python's concurrent.futures thread pool — runs both model HTTP calls simultaneously rather than sequentially, cutting total latency to roughly max(body_time, band_time) instead of body_time + band_time.</span></span><code>(max_workers=2)</code> — a ~37% latency win once clocks were locked.</p>
+
+<h3>Tiling and resize handled server-side</h3>
+<p><code>infer.py</code> intentionally sends full, untouched frames. Resizing client-side would double-transform the image and distort the aspect ratio the model was trained on.</p>
+
+<h3>Low confidence thresholds, high downstream filtering</h3>
+<p>Body detection at 0.30, band detection at 0.25. Deliberately low — favoring <span class="term">recall<span class="tip">Of everything that's actually there, what fraction did the model find? High recall = fewer missed detections. Traded against precision (of everything flagged, what fraction was real).</span></span> over <span class="term">precision<span class="tip">Of everything the model flagged as a detection, what fraction was actually real? High precision = fewer false alarms.</span></span> — because NMS + 4-band cap + structural correction clean up noise. Missing a real band is worse than a spurious extra one.</p>
+
+<h3>Structural correction (<code>correct_bands()</code>)</h3>
+<p>For a 4-band resistor, positions are constrained: <code>[digit, digit, multiplier, tolerance]</code>. The algorithm:</p>
+<ol>
+  <li>Count constraint violations for both reading directions.</li>
+  <li>Whichever orientation has fewer violations wins; ties broken by attempting a full decode.</li>
+  <li>Only <em>then</em> apply known confusion-pair substitutions (yellow↔gold, grey↔silver, brown↔black).</li>
+</ol>
+<p>This ordering — decide direction first, substitute second — replaced an earlier version that substituted <em>before</em> checking direction, which caused a real failure: <code>gold-X-X-X</code> was being "fixed" by substituting gold→yellow in place, when the actual fix was reversing the whole band order.</p>
+
+<p>Bands are sorted along the body's long axis (<code>sort_bands_along_body()</code>) — by <code>cy</code> if taller than wide, by <code>cx</code> otherwise — fixing a bug where vertical resistors were sorted along the wrong axis.</p>
+</div>
+
+<!-- Section 8 -->
+<div class="section" id="s8">
+<h2><span class="num">8.</span> Planned Optimizations</h2>
+
+<p>Ranked by effort-vs-impact analysis. User selected #1, #2, #3, #4, #5, #7, and #10 to implement.</p>
+
+<h3>1. Merge two HTTP round trips into <code>/infer/full</code> <span class="tag">Done in M1.5</span></h3>
+<p><code>/infer/full</code> exists and is what <code>InferenceEngine</code> calls as its HTTP fallback path. The primary path is now the WebSocket endpoint (<code>/ws/infer</code>, item #10).</p>
+
+<h3>2. Async rendering — decouple camera from inference <span class="tag">Done in M1.5</span></h3>
+<p><code>InferenceEngine.renderLoop()</code> runs on its own <code>requestAnimationFrame</code> chain. <code>inferTick()</code> runs on an independent <code>setTimeout</code> cadence (150ms). The two loops never block each other.</p>
+
+<h3>3. Lower JPEG quality</h3>
+<p>Client-side from 0.85 → 0.65, server-side from 95 → 70. The inference server resizes to the model's input size (384×384) regardless. Expected: <strong>10–20% transfer savings</strong>.</p>
+
+<h3>4. Detect every N frames with tracker interpolation <span class="tag">Done in M1.5</span></h3>
+<p>Implemented as a fixed wall-clock interval (<code>INFER_INTERVAL_MS = 150</code>) rather than a literal frame count. The render loop still draws every animation frame using the tracker's last known boxes.</p>
+
+<h3>5. Verify <span class="term">TensorRT<span class="tip">NVIDIA's inference optimizer — converts trained models into GPU-optimized engines with operator fusion, precision calibration (FP16/INT8), and kernel auto-tuning. Expected 2-5x speedup over default ONNX Runtime.</span></span> is active on the Jetson</h3>
+<p>Published benchmarks show RF-DETR Nano at ~22ms/inference (45 FPS) under TensorRT; current measured latency (~120ms/call) suggests a non-TensorRT fallback. Expected: <strong>2–5× speedup</strong> if not already active.</p>
+
+<h3>7. Roboflow Workflows — chain both models server-side <span class="tag">Done in M1.5</span></h3>
+<p>Gated behind <code>THROUGHLINE_WORKFLOW=1</code> env flag, with automatic fallback to the two-model path on any error. Unverified against live Jetson at time of writing.</p>
+
+<h3>10. WebSocket + binary frames <span class="tag">Done in M1.5</span></h3>
+<p><code>/ws/infer</code> accepts raw binary JPEG frames over a persistent connection. <code>InferenceEngine</code> falls back to base64 HTTP only if the socket is closed, with a 2s reconnect retry and a 10s per-call timeout.</p>
+
+<div class="callout"><p><strong>Why #1 and #10 coexist:</strong> the WebSocket path is primary and the merged-HTTP-endpoint is its fallback. If the WebSocket drops (proxy weirdness, browser quirk, LAN hiccup), <code>InferenceEngine</code> needs a working inference path that doesn't depend on a persistent connection.</p></div>
+
+<p><strong>Realistic combined target:</strong> from ~4.3 fps perceived to <strong>15–25 fps perceived</strong>, with smooth 30fps camera rendering regardless of inference cadence.</p>
+</div>
+
+<!-- Section 9 -->
+<div class="section" id="s9">
+<h2><span class="num">9.</span> Metrics Glossary</h2>
+
+<ul>
+  <li><strong>mAP@50</strong>: a prediction needs only 50% overlap with ground truth to count as correct. The metric used throughout this project's model comparisons.</li>
+  <li><strong>mAP@50:95</strong>: averaged across 10 IoU thresholds from 0.50 to 0.95. Much stricter — always lower than mAP@50. Not used here because this pipeline reads band class labels and center points, never depends on exact box edges.</li>
+  <li><strong>IoU</strong>: overlap-area / union-area between a predicted box and ground truth. Same quantity used in NMS (threshold 0.4) to suppress duplicate detections.</li>
+  <li><strong>Precision</strong>: of everything flagged, what fraction were real. <strong>Recall</strong>: of everything real, what fraction was found. <strong>F1</strong>: harmonic mean of both.</li>
+  <li><strong>Confidence threshold</strong>: the per-call knob trading recall for precision at inference time — set low (0.25 for bands) because downstream filtering is trusted to clean up noise.</li>
+</ul>
+</div>
+
+<!-- Section 10 -->
+<div class="section" id="s10">
+<h2><span class="num">10.</span> M1.5 — UI Modernization (React SPA Migration)</h2>
+
+<p>M1 shipped a working end-to-end pipeline (Jinja2 + vanilla JS). M1.5 replaced the frontend entirely with a React 19 + TypeScript + Vite + Tailwind v4 single-page app before building more UI features on the old stack.</p>
+
+<h3>The migration — stack and why</h3>
+<p><strong>React 19.2.7 + Vite 8 + TypeScript ~6.0.2 + Tailwind v4.3.3</strong>, replacing Jinja2 templates + hand-rolled DOM manipulation.</p>
+<p><strong>Why React over something lighter?</strong> Looking past M1.5 to <strong>M4 (AR-assisted placement)</strong>, which expects to need Three.js (or <code>react-three-fiber</code>) for 3D placement guidance overlaid on the camera feed. React's ecosystem (<code>react-three-fiber</code>, <code>@react-three/drei</code>) makes M4 additive instead of another rewrite. This traded a heavier runtime for a stack that only needs to be chosen once.</p>
+
+<h3>The <code>InferenceEngine</code> architecture — the one that mattered most</h3>
+<p>The single highest-leverage design choice in M1.5 was keeping the camera loop, WebSocket/HTTP inference, IoU tracker, temporal stabilizer, checklist matching, and canvas drawing in one plain-TypeScript class that lives <strong>outside React's render cycle entirely</strong>.</p>
+<ul>
+  <li><code>renderLoop()</code> runs on <code>requestAnimationFrame</code>: every frame, draw live video plus whatever overlay boxes exist. Never touches React state.</li>
+  <li><code>inferTick()</code> runs on an independent <code>setTimeout</code> cadence (150ms, guarded by <code>inferring</code> flag). Capture, infer, track, stabilize, match — update <code>lastStabilized</code> in place.</li>
+  <li>The <strong>only</strong> thing that crosses into React is a <code>Checklist</code> object and a status string, pushed through callbacks whenever they actually change — not once per frame.</li>
+</ul>
+<p><strong>Why this matters:</strong> the per-frame path runs at native browser speed with zero React overhead. If the camera loop had lived inside a <code>useEffect</code> driving <code>useState</code>, every frame would trigger a full component re-render just to update canvas pixels. Pulling the hot path out of React's render cycle is the concrete answer to "isn't React overkill for a real-time camera app" — the real-time part isn't React's problem at all.</p>
+
+<h3>Subagent-Driven Development (SDD)</h3>
+<p>The migration ran as a formal SDD process: a written implementation plan broken into 14 discrete tasks, each executed by a <strong>fresh subagent with no memory of prior tasks</strong>, followed by an independent task-review pass after each.</p>
+<ul>
+  <li><strong>14 tasks, 13 completed, 1 deferred.</strong> Task 14 (TensorRT verification) requires SSH to the Jetson and couldn't be done from the sandbox.</li>
+  <li><strong>Fresh subagent per task + review after each.</strong> Every task ran in clean context. Two reviewer false positives were caught and adjudicated rather than blindly "fixed."</li>
+  <li><strong>Model selection by task complexity.</strong> Mechanical tasks → cheap/fast model; integration tasks → standard model; final whole-branch review → most capable model. Same principle as the two-model resistor pipeline: match capability to actual difficulty.</li>
+  <li><strong>Final whole-branch review:</strong> 0 Critical, 3 Important, 5 Minor. Two Important findings fixed immediately (step index bounds check, path traversal sanitization). Verdict: ready to merge.</li>
+</ul>
+
+<h3>SPA-from-FastAPI serving pattern</h3>
+<p>The built React app is served from the existing FastAPI process rather than a separate frontend server — the workbench runs on a LAN that may not reach the internet.</p>
+<ol>
+  <li><code>vite build</code> outputs to <code>web/dist/</code> with hashed filenames.</li>
+  <li>FastAPI mounts <code>/assets</code> → <code>web/dist/assets</code> for JS/CSS bundles.</li>
+  <li><code>/static</code> remains for board diagram images.</li>
+  <li>Catch-all <code>GET /{full_path:path}</code> returns <code>index.html</code> for client-side routing.</li>
+  <li><strong>Registration order matters:</strong> the catch-all must be the last route registered. Defining it before API routes would swallow every API call.</li>
+</ol>
+
+<h3>Build stats</h3>
+<ul>
+  <li><strong>18 commits</strong> end to end.</li>
+  <li><strong>96 tests</strong>: 66 backend (pytest) + 30 frontend (Vitest).</li>
+  <li><strong>Bundle size</strong>: ~270KB JS + ~20KB CSS → ~85KB + ~5KB gzipped.</li>
+  <li><strong>Zero external CDN dependencies.</strong> Fonts bundled as local <code>.woff2</code> assets. Everything ships in the single built bundle FastAPI serves locally — no runtime dependency on an external host.</li>
+</ul>
+</div>
+
+<!-- Section 11 -->
+<div class="section" id="s11">
+<h2><span class="num">11.</span> M2 — Microscope-Assisted Placement &amp; Multi-Part Support</h2>
+
+<p>M2's goal: instead of just verifying parts during collection, use the microscope camera <em>during placement</em> to identify which part the builder is holding and show them exactly where it goes on the board. This session also expanded the system from resistor-only to multi-component support (LEDs, buttons, resistors) and added a second real board recipe.</p>
+
+<h3>PlacePage camera scanning — the core M2 feature</h3>
+
+<p>The placement page (<code>PlacePage.tsx</code>) now integrates the same <code>InferenceEngine</code> used on the collection page. When a builder holds a part under the USB microscope during the placement phase:</p>
+
+<ol>
+  <li><strong>Camera panel</strong> at the top of the right column shows the live microscope feed with a status indicator (green = WebSocket live, yellow = HTTP fallback, red = camera error).</li>
+  <li><strong>InferenceEngine runs detection</strong> on each frame. When it matches a detected component to a part in the current step's parts list (via the same checklist-matching logic from collection), it fires an <code>onChecklist</code> callback.</li>
+  <li><strong>Auto-focus</strong>: the matching part's marker on the board diagram highlights with a focus-marker animation — three concentric expanding rings plus a breathing scale/glow. A placement-hint tooltip appears below the marker with beginner-friendly instructions.</li>
+  <li><strong>Manual fallback</strong>: builders can tap any part in the parts list to manually focus its board location, without needing camera detection.</li>
+  <li><strong>Stale-closure guard</strong>: the <code>onChecklist</code> callback uses a <code>placedRef</code> ref that stays in sync via a dedicated <code>useEffect</code>, avoiding a common React closure bug where the callback would see a stale snapshot of placed parts.</li>
+</ol>
+
+<h3>Step-based part visibility</h3>
+
+<p>Parts from future steps are hidden from the board diagram entirely. Parts from prior (completed) steps render as <strong>ghost markers</strong> — smaller, 50% opacity, muted colors, non-interactive. Current step parts show three visual states:</p>
+
+<ul>
+  <li><strong>Not placed + not focused</strong>: pulsing ring animation, warning-colored border</li>
+  <li><strong>Not placed + focused</strong> (detected or tapped): focus-marker animation with placement hint tooltip</li>
+  <li><strong>Placed</strong>: solid accent checkmark with pop-in animation</li>
+</ul>
+
+<h3>Manual check-off for non-detectable parts</h3>
+
+<p>The "I placed it" button lets builders manually mark parts as placed when they prefer not to use the camera. This coexists with camera-based detection: all current part types (resistors, LEDs, buttons) can be auto-identified under the microscope, but manual confirmation is always available as a fallback.</p>
+
+<h3>YOLO26 body model — multi-component detection</h3>
+
+<p>The body detection model was upgraded from <code>YOLO26 Nano</code> (RF-DETR, resistor-only) to <code>component-body-4-yolo26n-t1</code> (YOLO26 Nano, detects resistors, LEDs, and buttons).</p>
+
+<p><strong>LED and button colors come from the body model's class labels</strong> — the model outputs per-color classes like <code>red led body</code>, <code>blue led body</code>, <code>yellow led body</code>, <code>white led body</code>, <code>green led body</code>, and <code>red button</code>, <code>green button</code>, <code>yellow button</code>. Unlike resistors, which need a second band-classification pass, LEDs and buttons are simple enough that a single detection model identifies both presence and color in one shot. The catalog reflects this: <code>led.metadata_model</code> and <code>button.metadata_model</code> are both <code>null</code>.</p>
+
+<p>The resistor band color classification model remains <code>resistor-band-color-jdshk/6</code> (RF-DETR Nano v6) — it only runs on detected resistor crops, not LEDs.</p>
+
+<div class="callout"><p><strong>Two-model architecture split:</strong> YOLO26 (CNN) for body detection (full-frame, speed-critical, handles resistors, color-specific LEDs, and color-specific buttons) + RF-DETR (transformer) for band classification (small crops, accuracy-focused, resistors only). Same "match capability to sub-problem" principle as the SDD model-selection strategy in section 10.</p></div>
+
+<h3>Traffic Light board recipe</h3>
+
+<p>A new board (<code>config/boards/traffic-light.yaml</code>) with a hand-drawn SVG diagram: 3 colored LEDs, 3 tactile buttons, 3 resistors (2K / 1K / 4.7K) on a 30-row breadboard. Three steps (Red, Yellow, Green circuits), each placing one button, one resistor, and one LED. Placement hints written for beginners — "long leg" / "short leg" / "flat side" instead of anode/cathode.</p>
+
+<h3>Milestone status</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Milestone</th><th>Status</th><th>Summary</th></tr></thead>
+  <tbody>
+    <tr><td>M1: Guided Collection</td><td><strong style="color: var(--accent);">Done</strong></td><td>Recipe selection, live microscope detection, tracking, checklist, placement view, manual confirm</td></tr>
+    <tr><td>M1.5: UI Modernization</td><td><strong style="color: var(--accent);">Done</strong></td><td>React 19 SPA, InferenceEngine, WebSocket inference, async rendering</td></tr>
+    <tr><td>M2: Microscope-Assisted Placement</td><td><strong style="color: var(--accent);">Done</strong></td><td>PlacePage camera scanning, auto-focus on detected parts, placement hints, manual check-off</td></tr>
+    <tr><td>M3: Overhead Camera Auto-Detection</td><td><strong style="color: var(--ink-dim);">Not started</strong></td><td>Overhead camera + ArUco markers to auto-detect placement on the board</td></tr>
+    <tr><td>M4: Polish / AR / Three.js</td><td><strong style="color: var(--warn);">Partial</strong></td><td>LED body detection done (YOLO26); 3D guides, AR overlay, CAD import pending</td></tr>
+  </tbody>
+</table>
+</div>
+
+</div>
+
+<div class="footer">
+  BoardWalk — Technical Journal · Updated July 2026
+</div>
+
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
+    flowchart: { useMaxWidth: true, htmlLabels: true }
+  });
+</script>
+</body>
+</html>

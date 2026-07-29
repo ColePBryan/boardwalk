@@ -4,3 +4,11 @@ out/
 __pycache__/
 *.pyc
 frames/
+dataset/
+.claude/
+.superpowers/
+*.jpg
+*.png
+*.bak
+node_modules/
+web/dist/

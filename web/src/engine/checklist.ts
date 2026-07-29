@@ -35,7 +35,11 @@ export function matchDetections(
     for (const part of parts) {
       const entry = next[part.id]
       if (entry.status !== 'pending') continue
-      if (part.type === 'resistor' && det.stableValue === part.value) {
+      const matches =
+        (part.type === 'resistor' && det.stableValue === part.value) ||
+        (part.type === 'led' && det.comp_type === 'led' && det.stableValue === part.value) ||
+        (part.type === 'button' && det.comp_type === 'button' && det.stableValue === part.value)
+      if (matches) {
         if (!changed) {
           next = { ...next }
           changed = true
@@ -65,5 +69,8 @@ export function detectionStatus(
   parts: Part[],
 ): 'green' | 'yellow' | 'red' {
   if (!det.stableValue) return 'yellow'
-  return parts.some(p => p.type === 'resistor' && p.value === det.stableValue) ? 'green' : 'red'
+  return parts.some(p =>
+    (p.type === 'resistor' && det.stableValue === p.value) ||
+    (p.type === 'led' && det.comp_type === 'led' && det.stableValue === p.value),
+  ) ? 'green' : 'red'
 }

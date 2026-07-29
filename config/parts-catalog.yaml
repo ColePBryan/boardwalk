@@ -1,6 +1,6 @@
 resistor:
-  detect_model: "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
-  metadata_model: "resistor-band-color-jdshk/2"
+  detect_model: "bryans-workspace-jdkwb/component-body-4-yolo26n-t1"
+  metadata_model: "resistor-band-color-jdshk/6"
   verify_by: value
   band_count: 4
   band_hints:
@@ -77,7 +77,7 @@ resistor:
       bands: [brown, black, blue, gold]
 
 led:
-  detect_model: "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
+  detect_model: "bryans-workspace-jdkwb/component-body-4-yolo26n-t1"
   metadata_model: null
   verify_by: color
   polarity: true
@@ -87,6 +87,15 @@ led:
     yellow: {}
     blue: {}
     white: {}
+
+button:
+  detect_model: "bryans-workspace-jdkwb/component-body-4-yolo26n-t1"
+  metadata_model: null
+  verify_by: color
+  values:
+    red: {}
+    green: {}
+    yellow: {}
 
 capacitor:
   detect_model: null

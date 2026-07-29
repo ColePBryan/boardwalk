@@ -1,4 +1,4 @@
-# Solder SOP — Technical Journal
+# BoardWalk — Technical Journal
 
 A guided through-hole component assembly system: a browser UI walks a builder
 through a schematic, verifies each part under a USB digital microscope using
@@ -58,7 +58,7 @@ the original Jinja2/vanilla-JS stack.
    state machine navigates to the placement view for that step (board
    diagram, "place these parts" guidance, manual confirm-per-part).
 
-**RTSP camera option:** the original spike (`run.py`, predates the Solder SOP
+**RTSP camera option:** the original spike (`run.py`, predates the BoardWalk
 app) pulled frames from a stationary Reolink camera over RTSP via a `go2rtc`
 alias (`rtsp://192.168.1.233:8554/reolink_front`) rather than talking to the
 Reolink directly, so no camera credentials live in the repo. This was the

@@ -10,6 +10,9 @@ export const TYPE_FIELDS: Record<string, Field[]> = {
   led: [
     { key: 'color', label: 'Color', kind: 'select', options: ['red', 'green', 'yellow', 'blue', 'white', 'other'] },
   ],
+  button: [
+    { key: 'color', label: 'Color', kind: 'select', options: ['red', 'green', 'yellow', 'blue', 'black', 'white', 'other'] },
+  ],
   capacitor: [
     { key: 'subtype', label: 'Subtype', kind: 'select', options: ['ceramic', 'electrolytic', 'film', 'tantalum'] },
     { key: 'value', label: 'Value', kind: 'text', placeholder: 'e.g. 100uF, 0.1uF' },
@@ -35,6 +38,10 @@ export function buildMetadata(compType: string, fields: Record<string, string>):
   if (compType === 'led') {
     const color = fields.color || 'red'
     return { type: 'led', color, metadata: color }
+  }
+  if (compType === 'button') {
+    const color = fields.color || 'red'
+    return { type: 'button', color, metadata: `${color} button` }
   }
   if (compType === 'capacitor') {
     const subtype = fields.subtype || 'ceramic'

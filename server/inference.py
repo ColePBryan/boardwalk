@@ -1,4 +1,5 @@
 import base64
+import re
 import sys
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -9,7 +10,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import infer
 
-BODY_MODEL = "bryans-workspace-jdkwb/component-body-2-yolo26n-t1"
+BODY_MODEL = "bryans-workspace-jdkwb/component-body-4-yolo26n-t1"
 BAND_MODEL = "resistor-band-color-jdshk/6"
 BODY_CONFIDENCE = 0.30
 BAND_CONFIDENCE = 0.25
@@ -188,11 +189,31 @@ def detect_and_infer(frame, hints=None):
     return body_dicts, band_preds
 
 
+LED_CLASS_PATTERN = re.compile(r"^(\w+)\s+led\s+body$", re.IGNORECASE)
+BUTTON_CLASS_PATTERN = re.compile(r"^(\w+)\s+button$", re.IGNORECASE)
+
+
+def parse_body_class(class_name):
+    m = LED_CLASS_PATTERN.match(class_name)
+    if m:
+        return "led", m.group(1).lower()
+    m = BUTTON_CLASS_PATTERN.match(class_name)
+    if m:
+        return "button", m.group(1).lower()
+    return "resistor", None
+
+
 def _full_infer_two_model(frame, hints=None):
     """Single-call: detect bodies + classify bands in parallel, return assembled results."""
     bodies, band_preds = detect_and_infer(frame, hints)
     results = []
     for body in bodies:
+        comp_type, led_color = parse_body_class(body["class"])
+
+        if comp_type in ("led", "button"):
+            results.append({**body, "comp_type": comp_type, "value": led_color, "bands": []})
+            continue
+
         x1, y1, x2, y2 = body["x1"], body["y1"], body["x2"], body["y2"]
         filtered = [
             p for p in band_preds
@@ -206,7 +227,7 @@ def _full_infer_two_model(frame, hints=None):
         if was_reversed:
             filtered = list(reversed(filtered))
         value = decode_bands(colors)
-        results.append({**body, "value": value, "bands": colors})
+        results.append({**body, "comp_type": "resistor", "value": value, "bands": colors})
     return results
 
 
